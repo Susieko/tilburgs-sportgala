@@ -1,0 +1,169 @@
+
+<footer class="site-footer gala-footer">
+
+    <div class="container gala-footer__main">
+
+        <!-- BRAND -->
+        <div class="gala-footer__brand">
+
+            <a
+                href="<?php echo esc_url(home_url('/')); ?>"
+                class="gala-footer__logo"
+                aria-label="Tilburgs Sportgala - Homepage"
+            >
+                <img
+                    src="<?php echo esc_url(
+                        get_theme_file_uri('assets/images/logo-name.png')
+                    ); ?>"
+                    alt="Tilburgs Sportgala"
+                    width="190"
+                    height="95"
+                    loading="lazy"
+                >
+            </a>
+
+            <p>
+                Het podium voor onze Tilburgse sporthelden.
+                Een avond vol trots, verbinding en waardering.
+            </p>
+
+            <div class="gala-footer__socials">
+
+                <?php foreach (tsg_social_accounts() as $platform => $account) : ?>
+
+                    <a
+                        class="gala-footer__social gala-footer__social--<?php echo esc_attr($platform); ?>"
+                        href="<?php echo esc_url($account['url']); ?>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="<?php echo esc_attr(
+                            'Tilburgs Sportgala op ' . $account['label']
+                        ); ?>"
+                        title="<?php echo esc_attr($account['label']); ?>"
+                    >
+
+                        <?php if ($platform === 'instagram') : ?>
+
+                            <svg viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+                                <rect x="2" y="2" width="20" height="20" rx="5"/>
+                                <circle cx="12" cy="12" r="4"/>
+                                <circle cx="18" cy="6" r="1"
+                                        fill="currentColor" stroke="none"/>
+                            </svg>
+
+                        <?php elseif ($platform === 'facebook') : ?>
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="currentColor" aria-hidden="true">
+                                <path d="M14.6 21v-8h2.7l.4-3.1h-3.1V8c0-.9.3-1.5 1.6-1.5h1.7V3.7c-.3 0-1.4-.1-2.6-.1-2.7 0-4.5 1.6-4.5 4.6v1.7H8V13h2.8v8h3.8Z"/>
+                            </svg>
+
+                        <?php else : ?>
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="currentColor" aria-hidden="true">
+                                <path d="M5.2 3a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4ZM3.4 9h3.6v12H3.4V9Zm5.7 0h3.4v1.6h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.2 2.4 4.2 5.5V21h-3.6v-6c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3V21H9.1V9Z"/>
+                            </svg>
+
+                        <?php endif; ?>
+
+                    </a>
+
+                <?php endforeach; ?>
+
+            </div>
+
+        </div>
+
+        <!-- NAVIGATION -->
+        <nav class="gala-footer__navigation" aria-label="Footernavigatie">
+
+            <h2>Ontdek</h2>
+
+            <ul>
+                <?php
+                $footer_pages = [
+                    'Het Gala'    => 'het-gala',
+                    'Categorieën' => 'categorieen',
+                    'Meedoen'     => 'meedoen',
+                    'Terugblik'   => 'terugblik',
+                    'Partners'    => 'partners',
+                ];
+
+                foreach ($footer_pages as $label => $slug) :
+                ?>
+                    <li>
+                        <a href="<?php echo esc_url(
+                            home_url('/' . $slug . '/')
+                        ); ?>">
+                            <?php echo esc_html($label); ?>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+
+        </nav>
+
+        <!-- EVENT INFORMATION -->
+        <div class="gala-footer__event">
+
+            <h2>Het Sportgala 2027</h2>
+
+            <p>
+                <span class="gala-footer__event-icon" aria-hidden="true">✦</span>
+                Vrijdag 29 januari 2027
+            </p>
+
+            <p>
+                <span class="gala-footer__event-icon" aria-hidden="true">⌖</span>
+                Schouwburg &amp; Concertzaal Tilburg
+            </p>
+
+            <p class="gala-footer__address">
+                Louis Bouwmeesterplein 1
+                5038 TN Tilburg
+            </p>
+
+            <a
+                class="gala-footer__map"
+                href="https://www.google.com/maps/search/?api=1&amp;query=Louis%20Bouwmeesterplein%201%2C%20Tilburg"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Bekijk de locatie
+                <span aria-hidden="true">↗</span>
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- BOTTOM BAR -->
+    <div class="container gala-footer__bottom">
+
+        <p>
+            &copy; <?php echo esc_html(wp_date('Y')); ?>
+            Tilburgs Sportgala
+        </p>
+
+        <div class="gala-footer__bottom-links">
+            <?php if (get_privacy_policy_url()) : ?>
+                <a href="<?php echo esc_url(
+                    get_privacy_policy_url()
+                ); ?>">
+                    Privacyverklaring
+                </a>
+            <?php endif; ?>
+
+            <span>Met trots voor Tilburg ✦</span>
+        </div>
+
+    </div>
+
+</footer>
+
+<?php wp_footer(); ?></body></html>

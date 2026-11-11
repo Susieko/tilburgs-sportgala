@@ -1,0 +1,33 @@
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies
+node_modules/
+vendor/
+
+# Editor files
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Local WordPress configuration
+wp-config.php
+wp-config-*.php
+
+# Backup archives
+*.zip
+*.sql

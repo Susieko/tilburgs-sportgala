@@ -1,0 +1,1 @@
+<?php get_header(); ?><main id="main" class="inner-page"><div class="container inner-page-container"><p class="section-kicker">TILBURGS SPORTGALA</p><?php while (have_posts()) { the_post(); ?><h1><?php the_title(); ?></h1><div class="page-content"><?php the_content(); ?></div><?php } ?></div></main><?php get_footer(); ?>
