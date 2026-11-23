@@ -9,9 +9,114 @@
 
     if (!nav || !toggle) return;
 
-    document.body.classList.add('has-js');
+    const desktop = window.matchMedia('(min-width: 1200px)');
+    const desktopHover = window.matchMedia(
+        '(min-width: 1200px) and (hover: hover) and (pointer: fine)'
+    );
+
+    const submenus = Array.from(
+        nav.querySelectorAll('.nav-links > .menu-item-has-children')
+    ).flatMap((item, index) => {
+        const link = item.querySelector(':scope > a');
+        const panel = item.querySelector(':scope > .sub-menu');
+        if (!link || !panel) return [];
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'nav-submenu-toggle';
+        button.setAttribute('aria-label', `Submenu: ${link.textContent.trim()}`);
+
+        panel.id = `main-navigation-submenu-${index + 1}`;
+        button.setAttribute('aria-controls', panel.id);
+
+        // WordPress can mark multiple section links as the current page.
+        panel.querySelectorAll('a[href*="#"]').forEach(sectionLink => {
+            if (!sectionLink.hash || sectionLink.origin !== window.location.origin
+                || sectionLink.pathname !== window.location.pathname) return;
+
+            sectionLink.removeAttribute('aria-current');
+            sectionLink.parentElement.classList.remove('current-menu-item', 'current_page_item');
+        });
+
+        function setOpen(open) {
+            if (open && desktop.matches) {
+                const header = item.closest('.site-header');
+                const gap = header.getBoundingClientRect().bottom
+                    - item.getBoundingClientRect().bottom + 6;
+
+                item.style.setProperty('--submenu-gap', `${Math.max(6, gap)}px`);
+            }
+
+            panel.hidden = !open;
+            button.setAttribute('aria-expanded', String(open));
+        }
+
+        link.after(button);
+        setOpen(false);
+
+        button.addEventListener('click', () => {
+            const open = panel.hidden;
+            closeSubmenus();
+            setOpen(open);
+        });
+
+        let closeTimer;
+
+        item.addEventListener('pointerenter', event => {
+            if (!desktopHover.matches || event.pointerType === 'touch') return;
+
+            window.clearTimeout(closeTimer);
+            closeSubmenus();
+            setOpen(true);
+        });
+
+        item.addEventListener('pointerleave', event => {
+            if (!desktopHover.matches || event.pointerType === 'touch') return;
+
+            // Give the pointer time to cross the gap below “Over ons”.
+            closeTimer = window.setTimeout(() => {
+                if (!item.contains(document.activeElement)) {
+                    setOpen(false);
+                }
+            }, 180);
+        });
+
+        item.addEventListener('focusout', event => {
+            if (!item.contains(event.relatedTarget) && !item.matches(':hover')) {
+                setOpen(false);
+            }
+        });
+
+        return [{ item, panel, button, setOpen }];
+    });
+
+    nav.classList.add('has-submenu-controls');
+
+    function closeSubmenus() {
+        submenus.forEach(({ setOpen }) => setOpen(false));
+    }
+
+    nav.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+
+        const current = submenus.find(
+            ({ item, panel }) => !panel.hidden && item.contains(event.target)
+        );
+        if (!current) return;
+
+        event.stopPropagation();
+        current.setOpen(false);
+        current.button.focus();
+    });
+
+    document.addEventListener('click', event => {
+        if (!submenus.some(({ item }) => item.contains(event.target))) {
+            closeSubmenus();
+        }
+    });
 
     function closeMenu() {
+        closeSubmenus();
         nav.classList.remove('is-open');
         toggle.classList.remove('is-open');
 
@@ -21,15 +126,15 @@
 
     toggle.addEventListener('click', () => {
         const open = !nav.classList.contains('is-open');
+        if (!open) {
+            closeMenu();
+            return;
+        }
 
-        nav.classList.toggle('is-open', open);
-        toggle.classList.toggle('is-open', open);
-
-        toggle.setAttribute('aria-expanded', String(open));
-        toggle.setAttribute(
-            'aria-label',
-            open ? 'Sluit navigatie' : 'Open navigatie'
-        );
+        nav.classList.add('is-open');
+        toggle.classList.add('is-open');
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.setAttribute('aria-label', 'Sluit navigatie');
     });
 
     nav.querySelectorAll('a').forEach(link => {
@@ -43,9 +148,7 @@
         }
     });
 
-    window.addEventListener('resize', () => {
-        if (window.innerWidth > 840) closeMenu();
-    });
+    desktop.addEventListener('change', closeMenu);
 })();
 
 
@@ -454,6 +557,15 @@ if (dotsContainer) {
         /* ====================================
            SELECT CATEGORY
         ==================================== */
+        const spotlightButton = feature.querySelector('.spotlight-button[data-nomination-url]');
+const nominationTargets = {
+    individual: '#individuele-sporter',
+    adapted: '#individuele-sporter',
+    team: '#sportploeg',
+    youth: '#jeugdsport-stimuleringsprijs',
+    volunteer: '#sportvrijwilliger',
+    club: '#sportvereniging',
+};
 
         function selectCategory(button) {
 
@@ -463,6 +575,12 @@ if (dotsContainer) {
             if (!category) return;
             
             feature.dataset.category = key;
+            if (spotlightButton && nominationTargets[key]) {
+    spotlightButton.href = spotlightButton.dataset.nominationUrl + nominationTargets[key];
+
+    spotlightButton.querySelector('[data-spotlight-label]').textContent =
+        key === 'club' ? 'Bekijk de voorwaarden' : 'Meld een prestatie aan';
+}
 
 
             // Update active category buttons
@@ -850,7 +968,9 @@ if (controls && buttons.length > 0) {
             '(prefers-reduced-motion: reduce)'
         );
 
-        let isVisible = true;
+        const source = video.querySelector('source[data-src]');
+        const canObserve = 'IntersectionObserver' in window;
+        let isVisible = !canObserve;
         let userPaused = false;
 
         function syncButton() {
@@ -881,9 +1001,12 @@ if (controls && buttons.length > 0) {
             ) {
                 video.pause();
             } else {
-                video.play().catch(() => {
-                    syncButton();
-                });
+                if (source && !source.hasAttribute('src')) {
+                    source.src = source.dataset.src;
+                    video.load();
+                }
+
+                video.play().catch(syncButton);
             }
         }
 
@@ -895,10 +1018,10 @@ if (controls && buttons.length > 0) {
             updatePlayback();
         });
 
-        if ('IntersectionObserver' in window) {
+        if (canObserve) {
             const observer = new IntersectionObserver(
-                entries => {
-                    isVisible = entries[0].isIntersecting;
+                ([entry]) => {
+                    isVisible = entry.intersectionRatio >= 0.2;
                     updatePlayback();
                 },
                 { threshold: 0.2 }
@@ -1139,32 +1262,197 @@ if (controls && buttons.length > 0) {
         });
 
         section.classList.add("has-leds");
+const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const stage = section.querySelector('.gala-scoreboard__stage') || section;
 
-        const reduceMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)"
-        ).matches;
+if (motion.matches || !('IntersectionObserver' in window)) {
+    section.classList.add('is-lit');
+    return;
+}
 
-        if (reduceMotion || !("IntersectionObserver" in window)) {
-            section.classList.add("is-lit");
-            return;
-        }
+let replayTimer;
 
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (!entries[0].isIntersecting) return;
+function replay() {
+    if (motion.matches || document.hidden) return;
 
-                section.classList.add("is-lit");
-                observer.disconnect();
-            },
-            { threshold: 0.25 }
-        );
+    section.classList.remove('is-lit');
+    void section.offsetWidth;
+    section.classList.add('is-lit');
+}
 
-        observer.observe(section);
+const observer = new IntersectionObserver(([entry]) => {
+    window.clearInterval(replayTimer);
+
+    if (entry.intersectionRatio < .25) return;
+
+    replay();
+    replayTimer = window.setInterval(replay, 15000);
+}, { threshold: .25 });
+
+observer.observe(stage);
     }
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", initScoreboard);
     } else {
         initScoreboard();
+    }
+})();
+
+
+/* ========================================
+   ABOUT — TITLE STAR REVEAL
+======================================== */
+
+(() => {
+    const section = document.querySelector(
+        ".about--feature"
+    );
+
+    if (!section) return;
+
+    // Reduced motion: display the star without animation.
+    if (window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches) {
+        return;
+    }
+
+    if (!("IntersectionObserver" in window)) return;
+
+    section.classList.add("about-star-waiting");
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            if (!entries[0].isIntersecting) return;
+
+            section.classList.add("about-star-lit");
+
+            observer.disconnect();
+        },
+        {
+            threshold: 0.25
+        }
+    );
+
+    observer.observe(section);
+})();
+
+
+/* ========================================
+   SFEER — OPENING TITLE TRIGGER
+======================================== */
+
+(() => {
+    const section = document.querySelector(
+        ".recap--cinema-b"
+    );
+
+    if (!section) return;
+
+    const sticky = section.querySelector(
+        ".sfeer-b__sticky"
+    );
+
+    if (!sticky) return;
+
+    if (
+        !("IntersectionObserver" in window) ||
+        window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+    ) {
+        return;
+    }
+
+    document.documentElement.classList.add(
+        "sfeer-reveal-enabled"
+    );
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            if (!entries[0].isIntersecting) return;
+
+            section.classList.add("is-sfeer-visible");
+            observer.disconnect();
+        },
+        {
+            threshold: 0.3
+        }
+    );
+
+    observer.observe(sticky);
+})();
+
+(() => {
+    const word = document.querySelector('#partners-heading .partner-word');
+    if (!word || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    word.classList.add('is-waiting');
+
+    const observer = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio < 0.8) return;
+
+        word.classList.replace('is-waiting', 'is-gilding');
+        observer.disconnect();
+    }, { threshold: 0.8 });
+
+    observer.observe(word);
+})();
+
+(() => {
+    function init() {
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const results = document.querySelector('#winnaars-2025 .tsg-results-board');
+
+        if (results && 'IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(([entry]) => {
+                if (entry.intersectionRatio < .25) return;
+                observer.disconnect();
+
+                if (!motion.matches) results.classList.add('is-powering-on');
+            }, { threshold: .25 });
+
+            observer.observe(results);
+        }
+
+        const marquee = document.querySelector(
+            '.tsg-partner-directory .gala-partners__marquee'
+        );
+        const track = marquee?.querySelector('.gala-partners__track');
+        if (!track || typeof track.getAnimations !== 'function') return;
+
+        function updateSpeed(fast) {
+            if (marquee.classList.contains('is-edge-browsing') === fast) return;
+
+            marquee.classList.toggle('is-edge-browsing', fast);
+            const drift = track.getAnimations().find(
+                animation => animation.animationName === 'galaPartnerDrift'
+            );
+            drift?.updatePlaybackRate(fast ? 1.65 : 1);
+        }
+
+        marquee.addEventListener('pointermove', (event) => {
+            if (event.pointerType !== 'mouse' || motion.matches ||
+                marquee.matches(':focus-within')) return;
+
+            const { left, right, width } = marquee.getBoundingClientRect();
+            const edgeWidth = Math.min(88, width * .12);
+            const nearEdge = event.clientX - left <= edgeWidth ||
+                right - event.clientX <= edgeWidth;
+
+            updateSpeed(nearEdge);
+        });
+
+        marquee.addEventListener('pointerleave', () => updateSpeed(false));
+        marquee.addEventListener('focusin', () => updateSpeed(false));
+        motion.addEventListener('change', () => updateSpeed(false));
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+        init();
     }
 })();

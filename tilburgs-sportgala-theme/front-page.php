@@ -55,10 +55,17 @@ $featured_categories = [
             <!-- Performers -->
             <div class="hero-art" aria-hidden="true">
                 <img
-                    src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/hero-image.png'); ?>"
-                    alt=""
-                    fetchpriority="high"
-                >
+    src="<?php echo esc_url(get_theme_file_uri('assets/images/hero-image.webp')); ?>"
+    srcset="<?php echo esc_url(get_theme_file_uri('assets/images/hero-image-480.webp')); ?> 480w,
+    <?php echo esc_url(get_theme_file_uri('assets/images/hero-image-768.webp')); ?> 768w,
+            <?php echo esc_url(get_theme_file_uri('assets/images/hero-image-960.webp')); ?> 960w,
+            <?php echo esc_url(get_theme_file_uri('assets/images/hero-image.webp')); ?> 1672w"
+    sizes="(max-width: 620px) 100vw, 75vw"
+    alt=""
+    width="1672"
+    height="941"
+    fetchpriority="high"
+>
             </div>
 
             <div class="hero-glitter" aria-hidden="true"></div>
@@ -131,26 +138,27 @@ $featured_categories = [
                     Tilburgers, waar onze sporters worden gehuldigd.
                 </p>
 
-                <div class="hero-actions">
+             <?php
+$hero_primary_by_phase = [
+    'registration' => ['Meld een prestatie aan', '/aanmelden-prestaties/#categorieen'],
+    'voting'       => ['Stem op jouw favoriet', '/stemmen/'],
+];
 
-                    <a
-                        class="button button-gold"
-                        href="<?php echo esc_url($phase['url']); ?>"
-                        <?php if (tsg_is_external($phase['url'])) { ?>
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        <?php } ?>
-                    >
-                        <?php echo esc_html($phase['label']); ?>
-                        <span aria-hidden="true">→</span>
-                    </a>
+[$hero_label, $hero_path] = $hero_primary_by_phase[$phase['key']]
+    ?? ['Meer over het Sportgala', '/over-ons/'];
+?>
 
-                    <a class="button button-outline" href="#over-het-gala">
-                        Ontdek het gala
-                        <span aria-hidden="true">→</span>
-                    </a>
+<div class="hero-actions">
+    <a class="button button-gold" href="<?php echo esc_url(home_url($hero_path)); ?>">
+        <?php echo esc_html($hero_label); ?>
+        <span aria-hidden="true">→</span>
+    </a>
 
-                </div>
+    <a class="button button-outline" href="<?php echo esc_url(home_url('/terugblik/')); ?>">
+        Bekijk de terugblik
+        <span aria-hidden="true">→</span>
+    </a>
+</div>
 
                 <div class="phase-pill">
                     <span class="phase-glow" aria-hidden="true"></span>
@@ -277,7 +285,7 @@ $featured_categories = [
                                 <use href="#gala-icon-<?php echo esc_attr($step['icon']); ?>"></use>
                             </svg>
 
-                            <h3><?php echo esc_html($step['title']); ?></h3>
+                            <h2><?php echo esc_html($step['title']); ?></h2>
 
                             <p><?php echo esc_html($step['description']); ?></p>
 
@@ -482,17 +490,25 @@ Voor wie juicht Tilburg?
                 maken — op én naast het veld.
             </p>
 
-            <a
-                class="spotlight-button"
-                href="<?php echo esc_url($phase['url']); ?>"
-                <?php if (tsg_is_external($phase['url'])) : ?>
-                    target="_blank"
-                    rel="noopener noreferrer"
-                <?php endif; ?>
-            >
-                <?php echo esc_html($phase['label']); ?>
-                <span aria-hidden="true">→</span>
-            </a>
+            <?php
+$is_nomination_phase = $phase['key'] === 'registration';
+$nomination_url = home_url('/aanmelden-prestaties/');
+?>
+
+<a
+    class="spotlight-button"
+    href="<?php echo esc_url($is_nomination_phase
+        ? $nomination_url . '#individuele-sporter'
+        : home_url($hero_path)); ?>"
+    <?php if ($is_nomination_phase) : ?>
+        data-nomination-url="<?php echo esc_url($nomination_url); ?>"
+    <?php endif; ?>
+>
+    <span data-spotlight-label>
+        <?php echo esc_html($is_nomination_phase ? 'Meld een prestatie aan' : $hero_label); ?>
+    </span>
+    <span aria-hidden="true">→</span>
+</a>
 
         </div>
 
@@ -520,37 +536,6 @@ Voor wie juicht Tilburg?
 </button>
 
     </article>
-
-<!-- Spotlight carousel controls -->
-<div class="spotlight-controls" aria-label="Spotlight navigatie" hidden>
-
-    <button
-        type="button"
-        class="spotlight-arrow spotlight-arrow--prev"
-        aria-label="Vorige categorie"
-    >
-        ←
-    </button>
-
-    <span class="spotlight-counter" aria-live="polite">
-        01 / 06
-    </span>
-
-    <div
-        class="spotlight-page-dots"
-        role="group"
-        aria-label="Kies een categorie"
-    ></div>
-
-    <button
-        type="button"
-        class="spotlight-arrow spotlight-arrow--next"
-        aria-label="Volgende categorie"
-    >
-        →
-    </button>
-
-</div>
 
 </div>
 <!-- END spotlight-stage -->
@@ -753,10 +738,15 @@ Voor wie juicht Tilburg?
         <!-- Editorial content -->
         <div class="about-content">
 
-            <h2 id="about-heading">
-                Meer dan een<br>
-                prijsuitreiking.
-            </h2>
+            
+<h2 id="about-heading">
+    Meer dan een<br>
+    prijsuitreiking<span
+        class="about-title-star"
+        aria-hidden="true"
+    >✦</span><span class="screen-reader-text">.</span>
+</h2>
+
 
             <p class="about-intro">
                 Het Tilburgs Sportgala is een avond waarop
@@ -832,15 +822,13 @@ Voor wie juicht Tilburg?
             </ul>
 
             <!-- CTA -->
-            <a
-                class="text-link about-feature-button"
-                href="https://www.tilburgssportgala.nl/over-ons/"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                Meer over het Sportgala
-                <span aria-hidden="true">→</span>
-            </a>
+<a
+    class="text-link about-feature-button"
+    href="<?php echo esc_url(home_url('/over-ons/#de-stichting')); ?>"
+>
+    Meer over het Sportgala
+    <span aria-hidden="true">→</span>
+</a> 
 
         </div>
 
@@ -863,11 +851,10 @@ Voor wie juicht Tilburg?
     <!-- Fullscreen background video -->
     <video
         class="sfeer-b__video"
-        autoplay
         muted
         loop
         playsinline
-        preload="metadata"
+        preload="none"
         aria-hidden="true"
         poster="<?php echo esc_url(
             get_theme_file_uri(
@@ -876,7 +863,7 @@ Voor wie juicht Tilburg?
         ); ?>"
     >
         <source
-            src="<?php echo esc_url(
+            data-src="<?php echo esc_url(
                 get_theme_file_uri(
                     'assets/videos/sportgala-sfeer.mp4'
                 )
@@ -887,25 +874,38 @@ Voor wie juicht Tilburg?
 
     <div class="sfeer-b__overlay" aria-hidden="true"></div>
 
-    <div class="sfeer-b__content">
+    
+<div class="sfeer-b__content">
 
-        <p class="sfeer-b__kicker">
-            HERBELEEF DE MAGIE
-        </p>
+    <div class="sfeer-b__intro">
 
         <h2 id="recap-heading">
-            Beleef de <em>sfeer.</em>
+            <span class="sfeer-b__title-line">
+                Beleef de
+            </span>
+            <span class="sfeer-b__title-line sfeer-b__title-line--italic">
+    sfeer<span class="sfeer-b__title-star" aria-hidden="true">✦</span><span class="screen-reader-text">.</span>
+</span>
         </h2>
 
+        <span class="sfeer-b__title-rule"
+              aria-hidden="true"></span>
+
         <p class="sfeer-b__description">
-            Een avond vol trots, bijzondere prestaties
-            en onvergetelijke momenten.
-            Ontdek de magie van het Tilburgs Sportgala.
+            Een zaal vol applaus. Verhalen die blijven.
+            Sporters die Tilburg trots maken.
         </p>
 
+    </div>
+
+    <div class="sfeer-b__film-footer">
+
         <span class="sfeer-b__year">
-            SFEERIMPRESSIE 2025
+            Sfeerimpressie 2025
         </span>
+
+        <span class="sfeer-b__film-divider"
+              aria-hidden="true"></span>
 
         <button
             type="button"
@@ -919,6 +919,9 @@ Voor wie juicht Tilburg?
         </button>
 
     </div>
+
+</div>
+
 
     <!-- Bottom scroll cue -->
     <a
@@ -944,66 +947,30 @@ Voor wie juicht Tilburg?
 >
     <div class="container gala-partners__inner">
 
-        <header class="gala-partners__header">
-            <div>
-                <p class="gala-partners__eyebrow">
-                    ✦ STERKER SAMEN
-                </p>
 
-                <h2 id="partners-heading">
-                    Samen maken we het
-                    <em>mogelijk.</em>
-                </h2>
+<header class="gala-partners__header">
+    <h2 id="partners-heading">
+    Onze <em class="partner-word">partners<span class="partner-sparks" aria-hidden="true"><i></i><i></i><i></i></span></em>
+</h2>
+</header>
 
-                <p class="gala-partners__intro">
-                    Dankzij de steun en betrokkenheid van onze
-                    partners krijgt Tilburgs sporttalent het
-                    podium dat het verdient.
-                </p>
-            </div>
-
-            <a
-                class="gala-partners__all"
-                href="https://www.tilburgssportgala.nl/sponsoren-partners/partners-2/"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                Bekijk alle partners
-                <span aria-hidden="true">↗</span>
-            </a>
-        </header>
 
         <?php
         // Preview selection from the official partner page.
         // Confirm the current sponsor list before launch.
-        $gala_partner_logos = [
-            [
-                'name' => 'Team Tilburg',
-                'image' => 'https://www.tilburgssportgala.nl/wp-content/uploads/2024/01/Team-Tilburg.jpg',
-            ],
-            [
-                'name' => 'Spiegelglasfonds',
-                'image' => 'https://www.tilburgssportgala.nl/wp-content/uploads/2025/01/logo-Spiegelglasfonds.png',
-            ],
-            [
-                'name' => 'Indicia',
-                'image' => 'https://www.tilburgssportgala.nl/wp-content/uploads/2025/01/thumbnail_Outlook-Afbeelding.png',
-            ],
-            [
-                'name' => 'Stichting Jacques de Leeuw',
-                'image' => 'https://www.tilburgssportgala.nl/wp-content/uploads/2025/09/Logo-Jacques-de-Leeuw.jpg',
-            ],
-            [
-                'name' => 'Boomrooierij Weijtmans',
-                'image' => 'https://www.tilburgssportgala.nl/wp-content/uploads/2025/10/ScreenHunter-59.png',
-            ],
-            [
-                'name' => 'Willem II Leeuwenmoed',
-                'image' => 'https://www.tilburgssportgala.nl/wp-content/uploads/2026/01/Willem-II-Leeuwenmoed_Logo-liggend_RGB-scaled.png',
-            ],
-        ];
+$gala_partner_logos = require get_theme_file_path('template-parts/partner-logos.php');
         ?>
 
+      
+<!-- Continuous partner showcase -->
+<div
+    class="gala-partners__marquee"
+    role="region"
+    aria-label="Partners van het Tilburgs Sportgala"
+>
+    <div class="gala-partners__track">
+
+        <!-- Original set, accessible -->
         <ul class="gala-partners__logos">
             <?php foreach ($gala_partner_logos as $partner) : ?>
                 <li class="gala-partners__logo-card">
@@ -1017,31 +984,70 @@ Voor wie juicht Tilburg?
             <?php endforeach; ?>
         </ul>
 
+        <!-- Duplicate for a seamless visual loop -->
+        <ul
+            class="gala-partners__logos"
+            aria-hidden="true"
+        >
+            <?php foreach ($gala_partner_logos as $partner) : ?>
+                <li class="gala-partners__logo-card">
+                    <img
+                        src="<?php echo esc_url($partner['image']); ?>"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                    >
+                </li>
+            <?php endforeach; ?>
+        </ul>
+
+    </div>
+</div>
+
+
         <div class="gala-partners__cta">
 
             <div class="gala-partners__cta-text">
-                <span>✦ ELKE PRESTATIE TELT</span>
+                
+<span>✦ SAMEN VOOR DE SPORT</span>
 
-                <h3>
-                    Ook bijdragen aan een avond
-                    vol sporttrots?
-                </h3>
+<h3>
+    Ook bijdragen aan Tilburgse sporttrots?
+</h3>
 
-                <p>
-                    Ontdek hoe jouw organisatie het
-                    Tilburgs Sportgala kan ondersteunen.
-                </p>
+<p>
+    Help mee om bijzondere prestaties de aandacht
+    en waardering te geven die ze verdienen.
+</p>
+
             </div>
 
-            <a
-                href="https://www.tilburgssportgala.nl/sponsoren-partners/sponsormogelijkheden/"
-                class="gala-partners__button"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                Word partner
-                <span aria-hidden="true">↗</span>
-            </a>
+<a
+    class="header-cta partner-cta"
+      href="<?php echo esc_url(home_url('/partners-en-sponsoring/')); ?>"
+
+    target="_blank"
+    rel="noopener noreferrer"
+>
+    <span class="header-cta__label">Word partner</span>
+
+    <span class="header-cta__heart" aria-hidden="true">
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+        >
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>
+        </svg>
+
+        <span class="header-cta__spark header-cta__spark--one"></span>
+        <span class="header-cta__spark header-cta__spark--two"></span>
+        <span class="header-cta__spark header-cta__spark--three"></span>
+    </span>
+</a>
 
         </div>
 

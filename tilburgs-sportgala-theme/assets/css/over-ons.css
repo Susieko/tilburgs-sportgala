@@ -1,0 +1,383 @@
+/* Over ons section layouts. The board spotlight uses its existing stylesheet. */
+.tsg-over-ons {
+    --tsg-about-gold: #ffd77b;
+    --tsg-about-copy: #dce0f3;
+    --tsg-about-border: rgb(255 215 123 / 22%);
+    --tsg-about-panel: #181a42;
+}
+
+.tsg-over-ons .tsg-about-kicker {
+    margin: 0 0 .65rem;
+    color: var(--tsg-about-gold);
+    font-size: .8rem;
+    font-weight: 750;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.tsg-over-ons .tsg-about-heading {
+    margin: 0;
+    font-family: inherit;
+    font-size: clamp(1.95rem, 3.4vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+}
+
+/* De stichting */
+.tsg-over-ons .tsg-foundation-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.75rem, 5vw, 5rem);
+}
+
+.tsg-over-ons .tsg-foundation-feature:has(.tsg-foundation-feature__photo) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.tsg-over-ons .tsg-foundation-feature__copy {
+    max-inline-size: 62ch;
+}
+
+.tsg-over-ons .tsg-foundation-feature__copy > p {
+    margin: 1rem 0 0;
+    color: var(--tsg-about-copy);
+    line-height: 1.7;
+}
+
+.tsg-over-ons .tsg-foundation-feature__copy > .tsg-foundation-feature__lead {
+    margin-block-start: 1.35rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--tsg-about-gold);
+    color: #fff;
+    font-size: clamp(1.05rem, 1.4vw, 1.23rem);
+}
+
+.tsg-over-ons .tsg-foundation-feature__photo {
+    margin: 0;
+    padding: .4rem;
+    border: 1px solid var(--tsg-about-border);
+    border-radius: 1.2rem;
+    background: var(--tsg-about-panel);
+    box-shadow: 0 18px 42px rgb(4 7 25 / 28%);
+}
+
+.tsg-over-ons .tsg-foundation-feature__photo img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: .85rem;
+}
+
+/* De jury */
+.tsg-over-ons .tsg-jury-panel {
+    display: grid;
+    gap: 1.6rem;
+    margin-block-start: clamp(1.4rem, 3vw, 2.5rem);
+    padding: clamp(1.25rem, 3.5vw, 2.65rem);
+    border: 1px solid var(--tsg-about-border);
+    border-radius: 1.2rem;
+    background:
+        radial-gradient(ellipse at 0% 0%, rgb(104 68 150 / 23%), transparent 66%),
+        var(--tsg-about-panel);
+}
+
+.tsg-over-ons .tsg-jury-panel__summary {
+    margin: .65rem 0 0;
+    color: var(--tsg-about-copy);
+}
+
+.tsg-over-ons .tsg-jury-panel__summary strong {
+    color: var(--tsg-about-gold);
+}
+
+.tsg-over-ons .tsg-jury-panel__steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tsg-over-ons .tsg-jury-panel__steps li {
+    padding-block-start: .9rem;
+    border-block-start: 2px solid var(--tsg-about-border);
+}
+
+.tsg-over-ons .tsg-jury-panel__steps h3,
+.tsg-over-ons .tsg-history-milestones h3,
+.tsg-over-ons .tsg-news-entry h3 {
+    margin: 0;
+    color: #fff;
+    font-family: inherit;
+    font-size: clamp(1.09rem, 1.7vw, 1.38rem);
+    line-height: 1.26;
+}
+
+.tsg-over-ons .tsg-jury-panel__steps p,
+.tsg-over-ons .tsg-news-entry p,
+.tsg-over-ons .tsg-history-milestones h3 + p {
+    margin: .55rem 0 0;
+    color: var(--tsg-about-copy);
+    line-height: 1.65;
+}
+
+/* Nieuws */
+.tsg-over-ons .tsg-news-list {
+    display: grid;
+    gap: clamp(.85rem, 2vw, 1.35rem);
+    margin-block-start: clamp(1.4rem, 3vw, 2.35rem);
+}
+
+.tsg-over-ons .tsg-news-entry {
+    min-inline-size: 0;
+}
+
+.tsg-over-ons .tsg-news-entry__link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: .7rem;
+    block-size: 100%;
+    padding: clamp(.7rem, 1.55vw, 1.15rem);
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: 1rem;
+    background: #111535;
+    color: #fff;
+    text-decoration: none;
+}
+
+.tsg-over-ons .tsg-news-entry__link:has(.tsg-news-entry__media) {
+    grid-template-columns: clamp(5.75rem, 11vw, 10rem) minmax(0, 1fr) auto;
+}
+
+.tsg-over-ons .tsg-news-entry__link:hover,
+.tsg-over-ons .tsg-news-entry__link:focus-visible {
+    border-color: var(--tsg-about-gold);
+}
+
+.tsg-over-ons .tsg-news-entry__link:focus-visible {
+    outline: 2px solid var(--tsg-about-gold);
+    outline-offset: 4px;
+}
+
+.tsg-over-ons .tsg-news-entry__media {
+    overflow: hidden;
+    border-radius: .65rem;
+    background: var(--tsg-about-panel);
+}
+
+.tsg-over-ons .tsg-news-entry__photo {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.tsg-over-ons .tsg-news-entry time {
+    display: block;
+    margin-block-end: .4rem;
+    color: var(--tsg-about-gold);
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.tsg-over-ons .tsg-news-entry__more {
+    align-self: end;
+    color: var(--tsg-about-gold);
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.tsg-over-ons .tsg-news-entry--lead .tsg-news-entry__link {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    overflow: hidden;
+    padding: 0;
+    background: linear-gradient(150deg, #222049, #111535 75%);
+}
+
+.tsg-over-ons .tsg-news-entry--lead .tsg-news-entry__media {
+    border-radius: 0;
+}
+
+.tsg-over-ons .tsg-news-entry--lead .tsg-news-entry__photo {
+    aspect-ratio: 16 / 8;
+    object-position: 50% 42%;
+}
+
+.tsg-over-ons .tsg-news-entry--lead .tsg-news-entry__copy {
+    padding: clamp(1rem, 2.5vw, 1.85rem) clamp(1rem, 2.5vw, 1.85rem) .9rem;
+}
+
+.tsg-over-ons .tsg-news-entry--lead h3 {
+    max-inline-size: 27ch;
+    font-size: clamp(1.55rem, 2.9vw, 2.45rem);
+    text-wrap: balance;
+}
+
+.tsg-over-ons .tsg-news-entry--lead .tsg-news-entry__more {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    padding: 0 clamp(1rem, 2.5vw, 1.85rem) clamp(1rem, 2.5vw, 1.75rem);
+}
+
+@media (min-width: 821px) {
+    .tsg-over-ons .tsg-news-list:has(> :nth-child(2)) {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    .tsg-over-ons .tsg-news-list:has(> :nth-child(3)) .tsg-news-entry--lead {
+        grid-row: span 2;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .tsg-over-ons .tsg-news-entry__photo {
+        transition: transform .35s ease;
+    }
+
+    .tsg-over-ons .tsg-news-entry__link:is(:hover, :focus-visible) .tsg-news-entry__photo {
+        transform: scale(1.04);
+    }
+}
+
+/* Geschiedenis */
+.tsg-over-ons .tsg-history-milestones {
+    --tsg-history-space: clamp(1.2rem, 4.5vw, 3.5rem);
+    position: relative;
+    display: grid;
+    gap: .65rem;
+    margin: clamp(1.6rem, 4vw, 3.1rem) 0 0;
+    padding: 0 0 0 var(--tsg-history-space);
+    list-style: none;
+}
+
+.tsg-over-ons .tsg-history-milestones::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    background: linear-gradient(transparent, var(--tsg-about-gold) 42%, var(--tsg-about-border));
+}
+
+.tsg-over-ons .tsg-history-milestones > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 2fr);
+    gap: .65rem clamp(1rem, 3vw, 2.35rem);
+    align-items: center;
+    padding: clamp(1.2rem, 3.2vw, 2.4rem);
+    border: 1px solid transparent;
+}
+
+.tsg-over-ons .tsg-history-milestones > li::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: calc(-1 * var(--tsg-history-space) - .43rem);
+    inline-size: .8rem;
+    block-size: .8rem;
+    transform: translateY(-50%);
+    background: var(--tsg-about-gold);
+    clip-path: polygon(
+        50% 0%, 61% 39%, 100% 50%, 61% 61%,
+        50% 100%, 39% 61%, 0 50%, 39% 39%
+    );
+}
+
+.tsg-over-ons .tsg-history-milestones .tsg-history-milestones__turning-point {
+    border-color: var(--tsg-about-border);
+    border-radius: 1rem;
+    background: linear-gradient(115deg, #3a2b50, #151739 77%);
+}
+
+.tsg-over-ons .tsg-history-milestones__date {
+    margin: 0;
+    color: var(--tsg-about-gold);
+    font-family: Georgia, serif;
+    font-size: clamp(1.7rem, 3.7vw, 3.35rem);
+    font-weight: 400;
+    letter-spacing: -.045em;
+    line-height: .95;
+}
+
+.tsg-over-ons .tsg-history-milestones__turning-point .tsg-history-milestones__date {
+    font-size: clamp(3.75rem, 8vw, 7.25rem);
+}
+
+.tsg-over-ons .tsg-history-milestones__story {
+    max-inline-size: 60ch;
+}
+
+.tsg-over-ons .tsg-history-milestones__story h3 {
+    font-size: clamp(1.25rem, 2.2vw, 1.8rem);
+}
+
+.tsg-over-ons .tsg-history-milestones__photo {
+    grid-column: 2;
+    margin: .5rem 0 0;
+}
+
+.tsg-over-ons .tsg-history-milestones__photo img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border: 1px solid var(--tsg-about-border);
+    border-radius: .75rem;
+}
+
+@media (max-width: 760px) {
+    .tsg-over-ons .tsg-foundation-feature:has(.tsg-foundation-feature__photo),
+    .tsg-over-ons .tsg-jury-panel__steps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tsg-over-ons .tsg-history-milestones > li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tsg-over-ons .tsg-history-milestones > li::before {
+        inset-block-start: 2rem;
+    }
+
+    .tsg-over-ons .tsg-history-milestones__photo {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 420px) {
+    .tsg-over-ons .tsg-news-entry:not(.tsg-news-entry--lead) .tsg-news-entry__link:has(.tsg-news-entry__media) {
+        grid-template-columns: 5.75rem minmax(0, 1fr);
+    }
+
+    .tsg-over-ons .tsg-news-entry:not(.tsg-news-entry--lead) .tsg-news-entry__more {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .tsg-over-ons .tsg-history-milestones__turning-point.tsg-recap-reveal time {
+        animation: tsg-history-year-glow 800ms 180ms ease-out;
+    }
+}
+
+@keyframes tsg-history-year-glow {
+    0%, 100% {
+        text-shadow: none;
+    }
+
+    40% {
+        text-shadow: 0 0 .25em rgb(255 215 123 / 48%);
+    }
+}

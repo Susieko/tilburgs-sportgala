@@ -79,34 +79,40 @@
 
         </div>
 
-        <!-- NAVIGATION -->
-        <nav class="gala-footer__navigation" aria-label="Footernavigatie">
+       <nav class="gala-footer__navigation" aria-label="Footernavigatie">
+    <h2>Ontdek</h2>
 
-            <h2>Ontdek</h2>
-
-            <ul>
-                <?php
-                $footer_pages = [
-                    'Het Gala'    => 'het-gala',
-                    'Categorieën' => 'categorieen',
-                    'Meedoen'     => 'meedoen',
-                    'Terugblik'   => 'terugblik',
-                    'Partners'    => 'partners',
-                ];
-
-                foreach ($footer_pages as $label => $slug) :
-                ?>
-                    <li>
-                        <a href="<?php echo esc_url(
-                            home_url('/' . $slug . '/')
-                        ); ?>">
-                            <?php echo esc_html($label); ?>
-                        </a>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-
-        </nav>
+    <?php if (has_nav_menu('primary')) : ?>
+        <?php wp_nav_menu([
+            'theme_location' => 'primary',
+            'container'      => false,
+            'menu_id'        => 'footer-primary-menu',
+            'menu_class'     => 'gala-footer__links',
+            'depth'          => 1,
+            'fallback_cb'    => false,
+        ]); ?>
+    <?php else : ?>
+        <ul>
+            <?php
+            $footer_pages = [
+                'Terugblik'             => '/terugblik/',
+                'Aanmelden prestaties'  => '/aanmelden-prestaties/#categorieen',
+                'Stemmen'               => '/stemmen/',
+                'Ondersteun & win'      => '/ondersteun-en-win/',
+                'Partners & sponsoring' => '/partners-en-sponsoring/',
+                'Over ons'              => '/over-ons/',
+            ];
+            foreach ($footer_pages as $label => $path) :
+            ?>
+                <li>
+                    <a href="<?php echo esc_url(home_url($path)); ?>">
+                        <?php echo esc_html($label); ?>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+</nav>
 
         <!-- EVENT INFORMATION -->
         <div class="gala-footer__event">
@@ -141,7 +147,14 @@
         </div>
 
     </div>
-
+<div class="container gala-footer__foundation">
+    <p>
+        <strong>Stichting Tilburgs Sportgala</strong><br>
+        Curlingstraat 13, 5022 DZ Tilburg
+    </p>
+    <p><strong>Rabobank</strong> NL51 RABO 0185 2593 40</p>
+    <p><strong>KvK</strong> 41098089</p>
+</div>
     <!-- BOTTOM BAR -->
     <div class="container gala-footer__bottom">
 

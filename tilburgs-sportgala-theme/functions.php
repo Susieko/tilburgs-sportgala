@@ -19,6 +19,11 @@ function tsg_enqueue_assets() {
 }
 add_action('wp_enqueue_scripts', 'tsg_enqueue_assets');
 
+// The primary menu is rendered in both the header and footer.
+add_filter('nav_menu_item_id', static function ($id, $item, $args) {
+    return ($args->menu_id ?? '') === 'footer-primary-menu' ? '' : $id;
+}, 10, 3);
+
 /** Editable theme settings, no paid plugins required. */
 function tsg_customize_register($wp_customize) {
     $wp_customize->add_section('tsg_event', [

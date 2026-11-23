@@ -1,11 +1,32 @@
-<?php if (!defined('ABSPATH')) { exit; } ?><!doctype html>
+<?php
+defined('ABSPATH') || exit;
+
+$hero_overlay = !empty($args['hero_overlay']);
+
+if ($hero_overlay) {
+    $hero_stylesheet = 'assets/css/sportgala-inner-hero.css';
+
+    wp_enqueue_style(
+        'tsg-inner-hero',
+        get_theme_file_uri($hero_stylesheet),
+        ['tsg-theme'],
+        (string) filemtime(get_theme_file_path($hero_stylesheet))
+    );
+}
+?>
+<!doctype html>
+
 <html <?php language_attributes(); ?>>
 <head>
 <meta charset="<?php bloginfo('charset'); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("has-js");</script>
+<?php if (is_front_page()) : ?>
+    <meta name="description" content="Het Tilburgs Sportgala viert Tilburgse sporters, teams en vrijwilligers. Meld een sportprestatie aan of bekijk de winnaars, foto’s en video’s van de vorige editie.">
+<?php endif; ?>
 <?php wp_head(); ?>
 </head>
-<body <?php body_class(); ?>>
+<body <?php body_class($hero_overlay ? 'tsg-hero-header' : ''); ?>>
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main">Direct naar inhoud</a>
 <header class="site-header" id="top">
@@ -41,22 +62,21 @@
             'theme_location' => 'primary',
             'container'      => false,
             'menu_class'     => 'nav-links',
-            'depth'          => 1,
-        ]);
+'depth' => 2,        ]);
         ?>
 
     <?php else : ?>
 
         <?php
         // Fallback navigation until a WordPress menu is assigned.
-        $nav_items = [
-            ['label' => 'Home',       'slug' => ''],
-            ['label' => 'Het Gala',   'slug' => 'het-gala'],
-            ['label' => 'Categorieën','slug' => 'categorieen'],
-            ['label' => 'Meedoen',    'slug' => 'meedoen'],
-            ['label' => 'Terugblik',  'slug' => 'terugblik'],
-            ['label' => 'Partners',   'slug' => 'partners'],
-        ];
+$nav_items = [
+    ['label' => 'Terugblik',            'slug' => 'terugblik'],
+    ['label' => 'Aanmelden prestaties', 'slug' => 'aanmelden-prestaties'],
+    ['label' => 'Stemmen',              'slug' => 'stemmen'],
+    ['label' => 'Ondersteun & win',      'slug' => 'ondersteun-en-win'],
+    ['label' => 'Partners & sponsoring', 'slug' => 'partners-en-sponsoring'],
+    ['label' => 'Over ons',             'slug' => 'over-ons'],
+];
         ?>
 
         <ul class="nav-links">
@@ -94,7 +114,7 @@
 
 <a
     class="header-cta"
-    href="<?php echo esc_url(home_url('/steun-ons/')); ?>"
+    href="<?php echo esc_url(home_url('/ondersteun-en-win/')); ?>"
 >
     <span class="header-cta__label">
         Steun ons
