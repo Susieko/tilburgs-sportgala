@@ -34,7 +34,7 @@ function tsg_customize_register($wp_customize) {
     ]);
     $fields = [
         'tsg_registration_url' => ['Aanmeldlink', 'https://www.tilburgssportgala.nl/aanmelden-2/'],
-        'tsg_voting_url'       => ['Stemlink (pas toevoegen als stemmen open is)', ''],
+        'tsg_voting_url'       => ['Stemlink (zichtbaar tijdens de stemperiode)', ''],
         'tsg_recap_url'        => ['Terugbliklink', 'https://www.tilburgssportgala.nl/foto-en-film-impressie-2023/'],
     ];
     foreach ($fields as $id => $field) {
