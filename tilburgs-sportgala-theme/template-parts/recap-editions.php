@@ -12,7 +12,7 @@ $edition_query = $args['query'];
 
         <?php while ($edition_query->have_posts()) : $edition_query->the_post(); ?>
             <?php $gala_date = tsg_edition_date((string) get_post_meta(get_the_ID(), '_tsg_gala_date', true)); ?>
-            <article class="tsg-recap-edition" aria-labelledby="editie-<?php the_ID(); ?>-title">
+            <article class="tsg-recap-edition" id="editie-<?php the_ID(); ?>" aria-labelledby="editie-<?php the_ID(); ?>-title">
                 <h3 id="editie-<?php the_ID(); ?>-title"><?php echo esc_html(get_the_title()); ?></h3>
 
                 <?php if ($gala_date) : ?>

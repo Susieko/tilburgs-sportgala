@@ -3538,3 +3538,52 @@ section#categorieen.tsg-picker {
 .tsg-voting-nominee__text > :last-child {
   margin-bottom: 0;
 }
+
+.tsg-recap-photo-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .625rem;
+  margin-bottom: 1.5rem;
+}
+
+.tsg-recap-photo-year {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border: 1px solid var(--recap-gold);
+  border-radius: 999px;
+  background: var(--recap-gold);
+  color: var(--recap-navy);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+a.tsg-recap-photo-year:is(:hover, :focus-visible) {
+  background: var(--recap-ivory);
+  color: var(--recap-navy);
+}
+
+a.tsg-recap-photo-year:focus-visible {
+  outline: 2px solid var(--recap-gold);
+  outline-offset: 3px;
+}
+
+.tsg-recap-photo-year:disabled {
+  border-color: var(--recap-border);
+  background: var(--recap-panel);
+  color: var(--recap-muted);
+  cursor: default;
+}
+
+.tsg-recap-photo-year span {
+  font-size: .8em;
+  font-weight: 500;
+}
+
+.tsg-recap-edition {
+  scroll-margin-top: calc(var(--recap-tabs-height, 62px) + 1rem);
+}

@@ -254,6 +254,58 @@ function tsg_get_recap_editions() {
     ]);
 }
 
+function tsg_recap_has_photos(array $blocks) {
+    foreach ($blocks as $block) {
+        $attrs = $block['attrs'] ?? [];
+        if ($block['blockName'] === 'core/image') {
+            if (!empty($attrs['id'])) {
+                if (wp_get_attachment_image_url(absint($attrs['id']), 'full')) {
+                    return true;
+                }
+            } elseif (preg_match('/<img\b[^>]*\ssrc\s*=\s*"[^"]+"/i', $block['innerHTML'])) {
+                return true;
+            }
+        }
+
+        if ($block['blockName'] === 'core/gallery') {
+            foreach ($attrs['ids'] ?? [] as $image_id) {
+                if (wp_get_attachment_image_url(absint($image_id), 'full')) {
+                    return true;
+                }
+            }
+        }
+
+        if (!empty($block['innerBlocks']) && tsg_recap_has_photos($block['innerBlocks'])) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function tsg_recap_photo_years(array $editions) {
+    $years = [
+        2025 => '#fotos-van-de-avond',
+        2026 => null,
+    ];
+
+    foreach ($editions as $edition) {
+        if (preg_match('/(?<!\d)20\d{2}(?!\d)/', $edition->post_title, $match)) {
+            $year = (int) $match[0];
+        } else {
+            $date = (string) get_post_meta($edition->ID, '_tsg_gala_date', true);
+            $year = (int) substr($date, 0, 4);
+        }
+
+        if ($year > 2025 && !isset($years[$year]) && tsg_recap_has_photos(parse_blocks($edition->post_content))) {
+            $years[$year] = '#editie-' . $edition->ID;
+        }
+    }
+
+    ksort($years, SORT_NUMERIC);
+    return $years;
+}
+
 function tsg_get_voting_edition($page_id) {
     $edition_id = (int) get_post_meta($page_id, '_tsg_voting_edition', true);
     $edition = $edition_id ? get_post($edition_id) : null;
