@@ -3488,7 +3488,7 @@ section#categorieen.tsg-picker {
   margin-top: 2.5rem;
 }
 
-.tsg-recap-edition > time {
+.tsg-recap-edition > header time {
   display: block;
   margin-bottom: 1rem;
   color: var(--recap-gold);
@@ -3537,4 +3537,90 @@ section#categorieen.tsg-picker {
 
 .tsg-voting-nominee__text > :last-child {
   margin-bottom: 0;
+}
+
+.tsg-recap-photo-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .625rem;
+  margin-bottom: 1.5rem;
+}
+
+.tsg-recap-photo-year {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border: 1px solid var(--recap-gold);
+  border-radius: 999px;
+  background: var(--recap-gold);
+  color: var(--recap-navy);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+a.tsg-recap-photo-year:is(:hover, :focus-visible) {
+  background: var(--recap-ivory);
+  color: var(--recap-navy);
+}
+
+a.tsg-recap-photo-year:focus-visible {
+  outline: 2px solid var(--recap-gold);
+  outline-offset: 3px;
+}
+
+.tsg-recap-photo-year:disabled {
+  border-color: var(--recap-border);
+  background: var(--recap-panel);
+  color: var(--recap-muted);
+  cursor: default;
+}
+
+.tsg-recap-photo-year span {
+  font-size: .8em;
+  font-weight: 500;
+}
+
+.tsg-recap-legacy,
+.tsg-recap-edition,
+#terugblik-jaren {
+  scroll-margin-top: 1rem;
+}
+
+.tsg-recap-edition > section {
+  margin-top: 2rem;
+}
+
+.tsg-recap-edition__clips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tsg-recap-edition__clips a {
+  display: inline-flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border: 1px solid var(--recap-border);
+  border-radius: 999px;
+  color: var(--recap-gold);
+}
+
+.tsg-recap-photo-year[aria-current="true"] {
+  box-shadow: 0 0 0 2px var(--recap-navy), 0 0 0 4px var(--recap-gold);
+}
+
+@supports selector(:has(*)) {
+  .tsg-recap-editions:not(:target, :has(.tsg-recap-edition:target, .tsg-recap-edition :target)),
+  .tsg-recap-editions:not(:target) .tsg-recap-edition:not(:target, :has(:target)),
+  .tsg-recap:has(.tsg-recap-editions:target, .tsg-recap-edition:target, .tsg-recap-edition :target) [data-recap-legacy] {
+    display: none;
+  }
 }

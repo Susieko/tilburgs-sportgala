@@ -82,6 +82,7 @@ add_action('add_meta_boxes_tsg_edition', static function () {
         wp_nonce_field('tsg_edition_details', 'tsg_edition_nonce');
         $show_recap = get_post_meta($post->ID, '_tsg_show_in_recap', true);
         $voting = get_post_meta($post->ID, '_tsg_edition_voting', true);
+        $recap = get_post_meta($post->ID, '_tsg_edition_recap', true);
         ?>
         <p>
             <label for="tsg_gala_date">Galadatum</label>
@@ -94,7 +95,25 @@ add_action('add_meta_boxes_tsg_edition', static function () {
                 Toon deze editie op Terugblik
             </label>
         </p>
-        <p>Voeg de foto’s toe met het blok Galerij. Voor de aftermovie kun je een YouTube- of Videoblok toevoegen.</p>
+        <p>Voeg foto’s toe met het blok <strong>Galerij</strong> in de editor.</p>
+        <h4>Inhoud van de terugblik</h4>
+        <p>
+            <label for="tsg_recap_aftermovie"><strong>Aftermovie</strong></label><br>
+            <input type="url" class="widefat" id="tsg_recap_aftermovie" name="tsg_recap_aftermovie"
+                   value="<?php echo esc_attr($recap['aftermovie'] ?? ''); ?>">
+        </p>
+        <p>
+            <label for="tsg_recap_results"><strong>Uitslag</strong></label><br>
+            <textarea class="widefat" rows="5" id="tsg_recap_results" name="tsg_recap_results"
+                      aria-describedby="tsg-recap-results-help"><?php echo esc_textarea($recap['results'] ?? ''); ?></textarea>
+            <span id="tsg-recap-results-help">Eén per regel, bijvoorbeeld: Sportvrouw | Naam van de winnaar</span>
+        </p>
+        <p>
+            <label for="tsg_recap_clips"><strong>Filmpjes van genomineerden</strong></label><br>
+            <textarea class="widefat" rows="5" id="tsg_recap_clips" name="tsg_recap_clips"
+                      aria-describedby="tsg-recap-clips-help"><?php echo esc_textarea($recap['clips'] ?? ''); ?></textarea>
+            <span id="tsg-recap-clips-help">Eén per regel: Naam of categorie | HTTPS-videolink</span>
+        </p>
         <h4>Publieksstemming</h4>
         <p>
             <label for="tsg_voting_start">Eerste stemdag</label>
@@ -162,10 +181,13 @@ add_action('add_meta_boxes_page', static function ($post) {
     }, 'page', 'side');
 });
 
-function tsg_editorial_field($key) {
-    return isset($_POST[$key]) && is_string($_POST[$key])
-        ? sanitize_text_field(wp_unslash($_POST[$key]))
-        : '';
+function tsg_editorial_field($key, $multiline = false) {
+    if (!isset($_POST[$key]) || !is_string($_POST[$key])) {
+        return '';
+    }
+
+    $value = wp_unslash($_POST[$key]);
+    return $multiline ? sanitize_textarea_field($value) : sanitize_text_field($value);
 }
 
 function tsg_can_save_editorial_fields($post_id, $nonce_field, $action) {
@@ -207,10 +229,21 @@ add_action('save_post_tsg_edition', static function ($post_id) {
         delete_post_meta($post_id, '_tsg_show_in_recap');
     }
 
+    $recap = [
+        'aftermovie' => tsg_https_url(tsg_editorial_field('tsg_recap_aftermovie')),
+        'results' => tsg_editorial_field('tsg_recap_results', true),
+        'clips' => tsg_editorial_field('tsg_recap_clips', true),
+    ];
+    if (array_filter($recap)) {
+        update_post_meta($post_id, '_tsg_edition_recap', $recap);
+    } else {
+        delete_post_meta($post_id, '_tsg_edition_recap');
+    }
+
     $voting = [
         'start' => tsg_editorial_field('tsg_voting_start'),
         'end'   => tsg_editorial_field('tsg_voting_end'),
-        'url'   => tsg_https_ballot_url(tsg_editorial_field('tsg_edition_ballot_url')),
+        'url'   => tsg_https_url(tsg_editorial_field('tsg_edition_ballot_url')),
     ];
     if (array_filter($voting)) {
         update_post_meta($post_id, '_tsg_edition_voting', $voting);
@@ -254,6 +287,82 @@ function tsg_get_recap_editions() {
     ]);
 }
 
+function tsg_recap_has_photos(array $blocks) {
+    foreach ($blocks as $block) {
+        $attrs = $block['attrs'] ?? [];
+        if ($block['blockName'] === 'core/image') {
+            if (!empty($attrs['id'])) {
+                if (wp_get_attachment_image_url(absint($attrs['id']), 'full')) {
+                    return true;
+                }
+            } elseif (preg_match('/<img\b[^>]*\ssrc\s*=\s*"[^"]+"/i', $block['innerHTML'])) {
+                return true;
+            }
+        }
+
+        if ($block['blockName'] === 'core/gallery') {
+            foreach ($attrs['ids'] ?? [] as $image_id) {
+                if (wp_get_attachment_image_url(absint($image_id), 'full')) {
+                    return true;
+                }
+            }
+        }
+
+        if (!empty($block['innerBlocks']) && tsg_recap_has_photos($block['innerBlocks'])) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function tsg_recap_rows($value, $video_links = false) {
+    $rows = [];
+    foreach (preg_split('/\R/u', $value) as $line) {
+        [$label, $detail] = array_pad(array_map('trim', explode('|', $line, 2)), 2, '');
+        if ($video_links) {
+            $detail = tsg_https_url($detail);
+        }
+        if ($label !== '' && $detail !== '') {
+            $rows[] = [$label, $detail];
+        }
+    }
+    return $rows;
+}
+
+function tsg_recap_years(array $editions) {
+    $years = [2025 => '#terugblik-2025', 2026 => null];
+    $recaps = [];
+
+    foreach ($editions as $edition) {
+        $fields = get_post_meta($edition->ID, '_tsg_edition_recap', true);
+        $recap = [
+            'aftermovie' => tsg_https_url($fields['aftermovie'] ?? ''),
+            'results' => tsg_recap_rows($fields['results'] ?? ''),
+            'clips' => tsg_recap_rows($fields['clips'] ?? '', true),
+            'photos' => tsg_recap_has_photos(parse_blocks($edition->post_content)),
+        ];
+        $recaps[$edition->ID] = $recap;
+
+        if (preg_match('/(?<!\d)20\d{2}(?!\d)/', $edition->post_title, $match)) {
+            $year = (int) $match[0];
+        } else {
+            $date = (string) get_post_meta($edition->ID, '_tsg_gala_date', true);
+            $year = (int) substr($date, 0, 4);
+        }
+
+        $has_video_block = has_block('core/embed', $edition->post_content)
+            || has_block('core/video', $edition->post_content);
+
+        if ($year > 2025 && !isset($years[$year]) && ($has_video_block || array_filter($recap))) {
+            $years[$year] = '#editie-' . $edition->ID;
+        }
+    }
+
+    ksort($years, SORT_NUMERIC);
+    return ['years' => $years, 'recaps' => $recaps];
+}
+
 function tsg_get_voting_edition($page_id) {
     $edition_id = (int) get_post_meta($page_id, '_tsg_voting_edition', true);
     $edition = $edition_id ? get_post($edition_id) : null;
@@ -262,7 +371,7 @@ function tsg_get_voting_edition($page_id) {
         && $edition->post_status === 'publish' && !$edition->post_password ? $edition : null;
 }
 
-function tsg_https_ballot_url($url) {
+function tsg_https_url($url) {
     return is_string($url) && wp_parse_url($url, PHP_URL_SCHEME) === 'https'
         && wp_parse_url($url, PHP_URL_HOST) ? esc_url_raw($url, ['https']) : '';
 }
@@ -294,9 +403,9 @@ function tsg_get_voting_status($page_id, $now = null) {
         return ['status' => 'unavailable', 'url' => ''];
     }
 
-    $url = tsg_https_ballot_url($voting['url'] ?? '');
+    $url = tsg_https_url($voting['url'] ?? '');
     if (!$url && !$dates['custom']) {
-        $url = tsg_https_ballot_url(get_theme_mod('tsg_voting_url', ''));
+        $url = tsg_https_url(get_theme_mod('tsg_voting_url', ''));
     }
 
     $now = $now ?? new DateTimeImmutable('now', $dates['start']->getTimezone());
