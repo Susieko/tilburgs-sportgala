@@ -16,14 +16,9 @@ wp_enqueue_style(
     file_exists($css_file) ? (string) filemtime($css_file) : null
 );
 
-$shortlist = tsg_get_voting_shortlist(get_queried_object_id());
-$phase = tsg_phase();
-$voting_url = '';
-if ($phase['key'] === 'voting' && is_string($phase['url'])
-    && wp_parse_url($phase['url'], PHP_URL_SCHEME) === 'https'
-    && wp_parse_url($phase['url'], PHP_URL_HOST)) {
-    $voting_url = $phase['url'];
-}
+$page_id = get_queried_object_id();
+$shortlist = tsg_get_voting_shortlist($page_id);
+$ballot = tsg_get_voting_status($page_id);
 
 get_header(null, ['hero_overlay' => true]);
 ?>
@@ -50,19 +45,23 @@ get_header(null, ['hero_overlay' => true]);
         <h2 id="over-stemmen-title">Hoe werkt stemmen?</h2>
       </header>
 
-      <?php if ($voting_url) : ?>
+      <?php if ($ballot['url']) : ?>
         <p>Breng je stem uit via het stemformulier. Je kunt één keer stemmen per e-mailadres.</p>
         <div class="tsg-stemmen-content">
-          <a class="wp-block-button__link" href="<?php echo esc_url($voting_url); ?>">
+          <a class="wp-block-button__link" href="<?php echo esc_url($ballot['url']); ?>">
             Ga naar het stemformulier <span aria-hidden="true">↗</span>
           </a>
         </div>
-      <?php elseif (in_array($phase['key'], ['registration', 'waiting'], true)) : ?>
-        <p>De publieksstemming loopt van 1 tot en met 28 januari 2027. Tijdens de stemperiode vind je hier het stemformulier.</p>
-      <?php elseif ($phase['key'] === 'voting') : ?>
-        <p>Het stemformulier is nog niet beschikbaar. Kijk later nog eens op deze pagina.</p>
-      <?php else : ?>
+      <?php elseif ($ballot['status'] === 'upcoming') : ?>
+        <p>
+          De publieksstemming loopt van <?php echo esc_html($ballot['start']->format('d-m-Y')); ?>
+          tot en met <?php echo esc_html($ballot['end']->format('d-m-Y')); ?>.
+          Tijdens de stemperiode vind je hier het stemformulier.
+        </p>
+      <?php elseif ($ballot['status'] === 'closed') : ?>
         <p>De publieksstemming is gesloten.</p>
+      <?php else : ?>
+        <p>Het stemformulier is nog niet beschikbaar. Kijk later nog eens op deze pagina.</p>
       <?php endif; ?>
     </div>
   </section>

@@ -64,7 +64,16 @@ function tsg_phase() {
     $now = new DateTimeImmutable('now', $tz);
     $at = static function ($date) use ($tz) { return new DateTimeImmutable($date, $tz); };
     $registration = get_theme_mod('tsg_registration_url', 'https://www.tilburgssportgala.nl/aanmelden-2/');
-    $voting = get_theme_mod('tsg_voting_url', '');
+    $voting_page = get_page_by_path('stemmen');
+    $ballot = tsg_get_voting_status($voting_page ? $voting_page->ID : 0, $now);
+
+    if ($ballot['status'] === 'open') {
+        return ['key' => 'voting', 'eyebrow' => 'Stemperiode',
+            'headline' => 'Tilburg, laat je stem horen',
+            'message' => 'Breng je stem uit op de genomineerden van het Tilburgs Sportgala.',
+            'label' => $ballot['url'] ? 'Stem op jouw favoriet' : 'Over het Sportgala',
+            'url' => $ballot['url'] ?: '#over-het-gala'];
+    }
 
     if ($now < $at('2026-12-21 00:00:00')) {
         return ['key' => 'registration', 'eyebrow' => 'Aanmelden geopend',
@@ -73,18 +82,12 @@ function tsg_phase() {
             'label' => $registration ? 'Meld een prestatie aan' : 'Bekijk de categorieën',
             'url' => $registration ?: '#categorieen'];
     }
-    if ($now < $at('2027-01-01 00:00:00')) {
+    if ($now < $at('2027-01-01 00:00:00')
+        || ($ballot['status'] === 'upcoming' && $now < $at('2027-01-29 00:00:00'))) {
         return ['key' => 'waiting', 'eyebrow' => 'Aanmelden gesloten',
             'headline' => 'De voorpret is begonnen',
             'message' => 'De aanmeldperiode is voorbij. Houd de website in de gaten voor het stemmen.',
             'label' => 'Ontdek het Sportgala', 'url' => '#over-het-gala'];
-    }
-    if ($now < $at('2027-01-29 00:00:00')) {
-        return ['key' => 'voting', 'eyebrow' => 'Stemperiode · 1 t/m 28 januari',
-            'headline' => 'Tilburg, laat je stem horen',
-            'message' => 'Breng je stem uit op de genomineerden van het Tilburgs Sportgala.',
-            'label' => $voting ? 'Stem op jouw favoriet' : 'Over het Sportgala',
-            'url' => $voting ?: '#over-het-gala'];
     }
     if ($now < $at('2027-02-01 00:00:00')) {
         return ['key' => 'gala', 'eyebrow' => '29 januari 2027 · Gala',
