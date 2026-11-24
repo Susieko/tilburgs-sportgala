@@ -2,6 +2,25 @@
   const page = document.querySelector('main.tsg-recap');
   if (!page) return;
 
+  const yearLinks = [...page.querySelectorAll('[data-recap-year]')];
+
+  function updateEdition() {
+    const target = document.getElementById(window.location.hash.slice(1));
+    const edition = target?.closest('.tsg-recap-edition');
+    const activeHash = edition ? `#${edition.id}` : '#terugblik-2025';
+    const browsingArchive = target?.id === 'edities';
+    for (const link of yearLinks) {
+      if (!browsingArchive && link.hash === activeHash) {
+        link.setAttribute('aria-current', 'true');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+  }
+
+  window.addEventListener('hashchange', updateEdition);
+  updateEdition();
+
   /* Section tabs */
 
   const header = document.querySelector('.site-header');
@@ -74,6 +93,7 @@
   }
 
   window.addEventListener('scroll', scheduleNavigationUpdate, { passive: true });
+  window.addEventListener('hashchange', scheduleNavigationUpdate);
   window.addEventListener('resize', scheduleNavigationUpdate);
   window.addEventListener('load', scheduleNavigationUpdate);
   updateNavigation();

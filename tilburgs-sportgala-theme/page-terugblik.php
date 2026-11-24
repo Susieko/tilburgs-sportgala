@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) { exit; }
 
 $page_id = get_queried_object_id();
 $recap_editions = tsg_get_recap_editions();
-$photo_years = tsg_recap_photo_years($recap_editions->posts);
+$edition_index = tsg_recap_years($recap_editions->posts);
 $theme_uri = get_template_directory_uri();
 $recap_css = get_template_directory() . '/assets/css/terugblik.css';
 $recap_js = get_template_directory() . '/assets/js/terugblik.js';
@@ -156,18 +156,31 @@ if (!$recap_hero_image) {
   style="--recap-hero-image: url('<?php echo esc_url($recap_hero_image); ?>');"
 >
   <div class="container tsg-recap-hero__inner tsg-hero-reveal">
+    <nav class="tsg-recap-photo-years" id="terugblik-jaren" aria-label="Kies een Sportgala-editie">
+      <?php foreach ($edition_index['years'] as $year => $target) : ?>
+        <?php if ($target) : ?>
+          <a class="tsg-recap-photo-year" href="<?php echo esc_url($target); ?>" data-recap-year>
+            <?php echo esc_html((string) $year); ?>
+          </a>
+        <?php else : ?>
+          <button class="tsg-recap-photo-year" type="button" disabled>
+            <?php echo esc_html((string) $year); ?> <span>Terugblik volgt</span>
+          </button>
+        <?php endif; ?>
+      <?php endforeach; ?>
+    </nav>
     <h1 id="tsg-recap-title" class="tsg-hero-title">
       Terugblik op het<br>
-      Sportgala 2025
+      Tilburgs Sportgala
       <span class="tsg-hero-title-spark" aria-hidden="true"></span>
     </h1>
 
     <p class="tsg-recap-hero__intro tsg-hero-description">
       Van de eerste beelden tot het laatste applaus. Kijk terug op het
-      Tilburgs Sportgala 2025 en ontdek wie er in de prijzen vielen.
+      Tilburgs Sportgala en ontdek wie er in de prijzen vielen.
     </p>
 
-    <div class="hero-actions tsg-recap-hero__actions">
+    <div class="hero-actions tsg-recap-hero__actions" data-recap-legacy>
       <a class="button button-gold" href="#after-movie">
         Bekijk de aftermovie
       </a>
@@ -177,7 +190,7 @@ if (!$recap_hero_image) {
     </div>
   </div>
 
-  <a class="tsg-hero-scroll" href="#after-movie">
+  <a class="tsg-hero-scroll" href="#after-movie" data-recap-legacy>
     <span class="tsg-hero-scroll-track" aria-hidden="true">
       <span class="tsg-hero-scroll-spark"></span>
     </span>
@@ -185,6 +198,7 @@ if (!$recap_hero_image) {
   </a>
 </section>
 
+<div id="terugblik-2025" class="tsg-recap-legacy" data-recap-legacy>
   <nav class="tsg-recap-nav" aria-label="Op deze pagina">
     <div class="tsg-recap-nav__inner">
       <a href="#after-movie">After movie</a>
@@ -192,9 +206,6 @@ if (!$recap_hero_image) {
       <a href="#leeuwenmoed-prijs">Leeuwenmoed prijs</a>
       <a href="#genomineerden">Filmpjes van genomineerden</a>
       <a href="#fotos-van-de-avond">Foto’s van de avond</a>
-      <?php if ($recap_editions->have_posts()) : ?>
-        <a href="#edities">Edities</a>
-      <?php endif; ?>
       <a href="#media-verslag">In de media</a>
     </div>
   </nav>
@@ -418,19 +429,6 @@ $samantha_full_url = wp_get_attachment_image_url($samantha_photo_id, 'full');
         <h2 id="photos-title">Foto’s van de avond</h2>
         <p>Klik op een foto en blader verder met de pijltjestoetsen of de knoppen.</p>
       </header>
-      <nav class="tsg-recap-photo-years" aria-label="Foto’s per editie">
-        <?php foreach ($photo_years as $year => $target) : ?>
-          <?php if ($target) : ?>
-            <a class="tsg-recap-photo-year" href="<?php echo esc_url($target); ?>">
-              <?php echo esc_html((string) $year); ?>
-            </a>
-          <?php else : ?>
-            <button class="tsg-recap-photo-year" type="button" disabled>
-              <?php echo esc_html((string) $year); ?> <span>Foto’s volgen</span>
-            </button>
-          <?php endif; ?>
-        <?php endforeach; ?>
-      </nav>
   <div class="tsg-recap-gallery" data-recap-gallery>
   <?php foreach ($evening_photo_ids as $index => $photo_id) : ?>
     <?php
@@ -457,10 +455,6 @@ $samantha_full_url = wp_get_attachment_image_url($samantha_photo_id, 'full');
       <button class="button button-outline tsg-recap-gallery__more" type="button" data-gallery-more>Toon alle foto’s</button>
     </div>
   </section>
-
-<?php if ($recap_editions->have_posts()) : ?>
-  <?php get_template_part('template-parts/recap-editions', null, ['query' => $recap_editions]); ?>
-<?php endif; ?>
 
 <section
   class="tsg-recap-section tsg-recap-section--press"
@@ -495,6 +489,15 @@ $samantha_full_url = wp_get_attachment_image_url($samantha_photo_id, 'full');
     </article>
   </div>
 </section>
+
+</div>
+
+<?php if ($recap_editions->have_posts()) : ?>
+  <?php get_template_part('template-parts/recap-editions', null, [
+      'query' => $recap_editions,
+      'recaps' => $edition_index['recaps'],
+  ]); ?>
+<?php endif; ?>
 
 <section class="tsg-recap-next" aria-labelledby="next-edition-title">
   <div class="container">
