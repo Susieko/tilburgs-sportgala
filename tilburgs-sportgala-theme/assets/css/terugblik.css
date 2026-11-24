@@ -3481,3 +3481,60 @@ section#categorieen.tsg-picker {
 #winnaars-2025 .tsg-results-board__row > * {
   overflow-wrap: anywhere;
 }
+
+/* Editorial galleries and nominees */
+.tsg-recap-edition + .tsg-recap-edition,
+.tsg-voting-category + .tsg-voting-category {
+  margin-top: 2.5rem;
+}
+
+.tsg-recap-edition > time {
+  display: block;
+  margin-bottom: 1rem;
+  color: var(--recap-gold);
+}
+
+.tsg-recap-edition__cover {
+  display: block;
+  width: min(100%, 42rem);
+  height: auto;
+  margin-bottom: 1.5rem;
+  border-radius: 12px;
+}
+
+.tsg-recap-edition__content iframe,
+.tsg-recap-edition__content video {
+  max-width: 100%;
+}
+
+.tsg-voting-nominees {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tsg-voting-nominees > li {
+  overflow: hidden;
+  border: 1px solid var(--recap-border);
+  border-radius: 12px;
+  background: var(--recap-card);
+}
+
+.tsg-voting-nominees img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.tsg-voting-nominee__text {
+  padding: 1rem;
+}
+
+.tsg-voting-nominee__text > :last-child {
+  margin-bottom: 0;
+}

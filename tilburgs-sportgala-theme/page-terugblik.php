@@ -9,6 +9,7 @@
 if (!defined('ABSPATH')) { exit; }
 
 $page_id = get_queried_object_id();
+$recap_editions = tsg_get_recap_editions();
 $theme_uri = get_template_directory_uri();
 $recap_css = get_template_directory() . '/assets/css/terugblik.css';
 $recap_js = get_template_directory() . '/assets/js/terugblik.js';
@@ -191,6 +192,9 @@ if (!$recap_hero_image) {
       <a href="#genomineerden">Filmpjes van genomineerden</a>
       <a href="#fotos-van-de-avond">Foto’s van de avond</a>
       <a href="#media-verslag">In de media</a>
+      <?php if ($recap_editions->have_posts()) : ?>
+        <a href="#edities">Edities</a>
+      <?php endif; ?>
     </div>
   </nav>
 
@@ -473,6 +477,10 @@ $samantha_full_url = wp_get_attachment_image_url($samantha_photo_id, 'full');
     </article>
   </div>
 </section>
+
+<?php if ($recap_editions->have_posts()) : ?>
+  <?php get_template_part('template-parts/recap-editions', null, ['query' => $recap_editions]); ?>
+<?php endif; ?>
 
 <section class="tsg-recap-next" aria-labelledby="next-edition-title">
   <div class="container">

@@ -2,6 +2,8 @@
 /** Tilburgs Sportgala theme bootstrap. */
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/inc/editorial.php';
+
 function tsg_setup() {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
