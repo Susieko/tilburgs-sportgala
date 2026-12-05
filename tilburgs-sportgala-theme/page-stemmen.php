@@ -19,6 +19,7 @@ wp_enqueue_style(
 $page_id = get_queried_object_id();
 $shortlist = tsg_get_voting_shortlist($page_id);
 $ballot = tsg_get_voting_status($page_id);
+$tickets = tsg_tickets();
 
 get_header(null, ['hero_overlay' => true]);
 ?>
@@ -42,29 +43,40 @@ get_header(null, ['hero_overlay' => true]);
   >
     <div class="container tsg-recap-content">
       <header class="tsg-recap-heading">
-        <h2 id="over-stemmen-title">Hoe werkt stemmen?</h2>
+        <h2 id="over-stemmen-title"><?php echo esc_html(tsg_c('how_title')); ?></h2>
       </header>
 
       <?php if ($ballot['url']) : ?>
-        <p>Breng je stem uit via het stemformulier. Je kunt één keer stemmen per e-mailadres.</p>
+        <p><?php echo tsg_c_text('open_text'); ?></p>
         <div class="tsg-stemmen-content">
           <a class="wp-block-button__link" href="<?php echo esc_url($ballot['url']); ?>">
-            Ga naar het stemformulier <span aria-hidden="true">↗</span>
+            <?php echo esc_html(tsg_c('open_button')); ?> <span aria-hidden="true">↗</span>
           </a>
         </div>
       <?php elseif ($ballot['status'] === 'upcoming') : ?>
-        <p>
-          De publieksstemming loopt van <?php echo esc_html($ballot['start']->format('d-m-Y')); ?>
-          tot en met <?php echo esc_html($ballot['end']->format('d-m-Y')); ?>.
-          Tijdens de stemperiode vind je hier het stemformulier.
-        </p>
+        <p><?php echo nl2br(esc_html(tsg_fill(tsg_c('upcoming_text'), [
+            'start' => wp_date('j F Y', $ballot['start']->getTimestamp(), $ballot['start']->getTimezone()),
+            'eind' => wp_date('j F Y', $ballot['end']->getTimestamp(), $ballot['end']->getTimezone()),
+        ])), false); ?></p>
       <?php elseif ($ballot['status'] === 'closed') : ?>
-        <p>De publieksstemming is gesloten.</p>
+        <p><?php echo tsg_c_text('closed_text'); ?></p>
       <?php else : ?>
-        <p>Het stemformulier is nog niet beschikbaar. Kijk later nog eens op deze pagina.</p>
+        <p><?php echo tsg_c_text('unavailable_text'); ?></p>
+      <?php endif; ?>
+
+      <?php if ($tickets['open']) : ?>
+        <div class="tsg-stemmen-tickets">
+          <h3><?php echo esc_html(tsg_c('tickets_title', 'planning')); ?></h3>
+          <p><?php echo tsg_c_text('tickets_text', 'planning'); ?></p>
+          <div class="tsg-stemmen-content">
+            <a class="wp-block-button__link" href="<?php echo esc_url($tickets['url']); ?>">
+              <?php echo esc_html($tickets['label']); ?> <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
       <?php endif; ?>
     </div>
   </section>
 </main>
 
-<?php get_footer(); ?>
+<?php get_footer(); ?>

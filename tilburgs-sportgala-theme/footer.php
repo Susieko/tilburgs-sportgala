@@ -22,10 +22,7 @@
                 >
             </a>
 
-            <p>
-                Het podium voor onze Tilburgse sporthelden.
-                Een avond vol trots, verbinding en waardering.
-            </p>
+            <p><?php echo tsg_c_text('footer_tagline', 'global'); ?></p>
 
             <div class="gala-footer__socials">
 
@@ -80,7 +77,7 @@
         </div>
 
        <nav class="gala-footer__navigation" aria-label="Footernavigatie">
-    <h2>Ontdek</h2>
+    <h2><?php echo esc_html(tsg_c('footer_nav_title', 'global')); ?></h2>
 
     <?php if (has_nav_menu('primary')) : ?>
         <?php wp_nav_menu([
@@ -117,43 +114,54 @@
         <!-- EVENT INFORMATION -->
         <div class="gala-footer__event">
 
-            <h2>Het Sportgala 2027</h2>
+            <h2><?php echo esc_html(tsg_c('footer_event_title', 'global')); ?></h2>
 
             <p>
                 <span class="gala-footer__event-icon" aria-hidden="true">✦</span>
-                Vrijdag 29 januari 2027
+                <?php echo esc_html(tsg_c('event_date_label', 'global')); ?>
             </p>
 
             <p>
                 <span class="gala-footer__event-icon" aria-hidden="true">⌖</span>
-                Schouwburg &amp; Concertzaal Tilburg
+                <?php echo esc_html(tsg_c('venue_name', 'global')); ?>
             </p>
 
-            <p class="gala-footer__address">
-                Louis Bouwmeesterplein 1
-                5038 TN Tilburg
-            </p>
+            <p class="gala-footer__address"><?php echo tsg_c_text('venue_address', 'global'); ?></p>
 
+            <?php if (tsg_c('venue_map_url', 'global') !== '') : ?>
             <a
                 class="gala-footer__map"
-                href="https://www.google.com/maps/search/?api=1&amp;query=Louis%20Bouwmeesterplein%201%2C%20Tilburg"
+                href="<?php echo esc_url(tsg_c('venue_map_url', 'global')); ?>"
                 target="_blank"
                 rel="noopener noreferrer"
             >
-                Bekijk de locatie
+                <?php echo esc_html(tsg_c('footer_map_label', 'global')); ?>
                 <span aria-hidden="true">↗</span>
             </a>
+            <?php endif; ?>
+
+            <?php $footer_tickets = tsg_tickets(); ?>
+            <?php if ($footer_tickets['open']) : ?>
+            <a class="gala-footer__map gala-footer__tickets" href="<?php echo esc_url($footer_tickets['url']); ?>">
+                <?php echo esc_html($footer_tickets['label']); ?>
+                <span aria-hidden="true">→</span>
+            </a>
+            <?php endif; ?>
 
         </div>
 
     </div>
 <div class="container gala-footer__foundation">
     <p>
-        <strong>Stichting Tilburgs Sportgala</strong><br>
-        Curlingstraat 13, 5022 DZ Tilburg
+        <strong><?php echo esc_html(tsg_c('foundation_name', 'global')); ?></strong><br>
+        <?php echo esc_html(tsg_c('foundation_address', 'global')); ?>
     </p>
-    <p><strong>Rabobank</strong> NL51 RABO 0185 2593 40</p>
-    <p><strong>KvK</strong> 41098089</p>
+    <?php if (tsg_c('foundation_iban', 'global') !== '') : ?>
+    <p><strong><?php echo esc_html(tsg_c('foundation_bank', 'global')); ?></strong> <?php echo esc_html(tsg_c('foundation_iban', 'global')); ?></p>
+    <?php endif; ?>
+    <?php if (tsg_c('foundation_kvk', 'global') !== '') : ?>
+    <p><strong>KvK</strong> <?php echo esc_html(tsg_c('foundation_kvk', 'global')); ?></p>
+    <?php endif; ?>
 </div>
     <!-- BOTTOM BAR -->
     <div class="container gala-footer__bottom">
@@ -172,7 +180,7 @@
                 </a>
             <?php endif; ?>
 
-            <span>Met trots voor Tilburg ✦</span>
+            <span><?php echo esc_html(tsg_c('footer_bottom_note', 'global')); ?></span>
         </div>
 
     </div>

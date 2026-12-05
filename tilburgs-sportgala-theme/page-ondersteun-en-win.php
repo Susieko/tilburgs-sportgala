@@ -35,32 +35,22 @@ get_header(null, ['hero_overlay' => true]);
 
       <div class="tsg-support-existing__copy">
         <header class="tsg-recap-heading">
-          <h2 id="bestaand-lot-title">Speel je al mee?</h2>
-          <p>
-            Je kunt het Tilburgs Sportgala ook steunen met je bestaande lot.
-            Dat regel je telefonisch bij de VriendenLoterij.
-          </p>
+          <h2 id="bestaand-lot-title"><?php echo esc_html(tsg_c('existing_title')); ?></h2>
+          <p><?php echo tsg_c_text('existing_intro'); ?></p>
         </header>
 
-        <ol>
-          <li>
-            Bel de Ledenservice op
-            <a href="tel:+31880201020">088 – 020 1020</a>
-            en kies <strong>optie 5</strong>.
-          </li>
-          <li>
-            Vraag de medewerker om het goede doel van je lot te wijzigen naar
-            <strong>Stichting Tilburgs Sportgala</strong> en geef de clubcode door.
-          </li>
-        </ol>
+        <?php echo tsg_c_html('existing_steps'); ?>
 
-        <p>Vanaf de eerstvolgende incasso steun je met je lot het Sportgala.</p>
+        <?php if (tsg_c('existing_after') !== '') : ?>
+          <p><?php echo tsg_c_text('existing_after'); ?></p>
+        <?php endif; ?>
       </div>
 
-<?php $clubcode = '21802'; ?>
+<?php $clubcode = preg_replace('/\D/', '', tsg_c('clubcode')); ?>
 
+<?php if ($clubcode !== '') : ?>
 <div class="tsg-clubcode">
-  <p class="tsg-clubcode__label">Clubcode VriendenLoterij</p>
+  <p class="tsg-clubcode__label"><?php echo esc_html(tsg_c('clubcode_label')); ?></p>
 
   <span class="screen-reader-text">
     Clubcode <?php echo esc_html($clubcode); ?>
@@ -78,8 +68,9 @@ get_header(null, ['hero_overlay' => true]);
     <?php endforeach; ?>
   </div>
 
-  <p class="tsg-clubcode__name">Stichting Tilburgs Sportgala</p>
+  <p class="tsg-clubcode__name"><?php echo esc_html(tsg_c('clubcode_name')); ?></p>
 </div>
+<?php endif; ?>
 
     </div>
   </section>
@@ -126,4 +117,4 @@ if (copy && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 }
 })();
 </script>
-<?php get_footer(); ?>
+<?php get_footer(); ?>

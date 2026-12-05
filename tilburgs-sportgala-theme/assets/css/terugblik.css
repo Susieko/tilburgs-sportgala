@@ -1128,13 +1128,11 @@ body:has(main.tsg-recap) .site-header.is-scrolled .brand-logo {
 
 /* Aanmelden prestaties — the two navy backgrounds used on Terugblik */
 #categorieen.tsg-aanmeld-categories,
-#sportploeg.tsg-aanmeld-categories,
-#sportvereniging.tsg-aanmeld-categories {
+.tsg-aanmeld-categories.tsg-aanmeld-categories--photo-right:not(#categorieen) {
   background: #0b1039;
 }
 
-#individuele-sporter.tsg-aanmeld-categories,
-#sportvrijwilliger.tsg-aanmeld-categories {
+.tsg-aanmeld-categories.tsg-aanmeld-categories--photo-left:not(#categorieen) {
   background: #121747;
 }
 
@@ -2962,7 +2960,7 @@ section#categorieen.tsg-picker {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--board-count, 8), minmax(0, 1fr));
   margin-top: 1.5rem;
 }
 
@@ -3063,7 +3061,7 @@ section#categorieen.tsg-picker {
 
 @media (max-width: 700px) {
   .tsg-board-stage__lineup {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--board-mobile-count, 4), minmax(0, 1fr));
     row-gap: 0.5rem;
   }
 

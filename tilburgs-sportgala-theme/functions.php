@@ -2,6 +2,7 @@
 /** Tilburgs Sportgala theme bootstrap. */
 if (!defined('ABSPATH')) { exit; }
 
+require_once __DIR__ . '/inc/content-fields.php';
 require_once __DIR__ . '/inc/editorial.php';
 
 function tsg_setup() {
@@ -26,46 +27,70 @@ add_filter('nav_menu_item_id', static function ($id, $item, $args) {
     return ($args->menu_id ?? '') === 'footer-primary-menu' ? '' : $id;
 }, 10, 3);
 
-/** Editable theme settings, no paid plugins required. */
-function tsg_customize_register($wp_customize) {
-    $wp_customize->add_section('tsg_event', [
-        'title' => 'Sportgala – event & knoppen', 'priority' => 30,
-        'description' => 'Stel de links in voordat aanmelden of stemmen live gaat. De wisseldatums staan voorlopig in functions.php.',
-    ]);
-    $fields = [
-        'tsg_registration_url' => ['Aanmeldlink', 'https://www.tilburgssportgala.nl/aanmelden-2/'],
-        'tsg_voting_url'       => ['Stemlink (zichtbaar tijdens de stemperiode)', ''],
-        'tsg_recap_url'        => ['Terugbliklink', 'https://www.tilburgssportgala.nl/foto-en-film-impressie-2023/'],
-    ];
-    foreach ($fields as $id => $field) {
-        $wp_customize->add_setting($id, [
-            'default' => $field[1], 'sanitize_callback' => 'esc_url_raw', 'transport' => 'refresh',
-        ]);
-        $wp_customize->add_control($id, [
-            'label' => $field[0], 'section' => 'tsg_event', 'type' => 'url',
-        ]);
+/* Links, dates and texts are edited under Sportgala in the WordPress menu (inc/content-fields.php). */
+
+/** A planning date (Y-m-d) from Sportgala → Planning & tickets, at midnight Amsterdam time. */
+function tsg_planning_date($key) {
+    $tz = new DateTimeZone('Europe/Amsterdam');
+    $value = tsg_c($key, 'planning');
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, $tz);
+    if (!$date) {
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', (string) tsg_schema_fields('planning')[$key]['default'], $tz);
     }
-    $wp_customize->add_setting('tsg_hero_photo', [
-        'default' => '', 'sanitize_callback' => 'esc_url_raw',
-    ]);
-    $wp_customize->add_control(new WP_Customize_Image_Control($wp_customize, 'tsg_hero_photo', [
-        'label' => 'Hero-foto (uit Figma / klantmateriaal)', 'section' => 'tsg_event',
-    ]));
+    return $date;
 }
-add_action('customize_register', 'tsg_customize_register');
+
+/** Link for the registration button. */
+function tsg_registration_url() {
+    $url = tsg_c('registration_url', 'planning');
+    if ($url === '') {
+        $url = get_theme_mod('tsg_registration_url', '');
+    }
+    return tsg_link($url ?: '/aanmelden-prestaties/#categorieen');
+}
 
 /**
- * Seasonal behavior in Europe/Amsterdam timezone.
- * Dates are project assumptions, to be confirmed with the client before launch.
- * WP Dashboard > Settings > General > Timezone should be Amsterdam.
+ * Ticket sales: open from the first voting day up to and including the gala
+ * day (or forced open/closed). Returns ['open' => bool, 'url' => '', 'label' => ''].
+ */
+function tsg_tickets() {
+    $tz = new DateTimeZone('Europe/Amsterdam');
+    $now = new DateTimeImmutable('now', $tz);
+    $mode = tsg_c('tickets_mode', 'planning') ?: 'auto';
+    $url = tsg_link(tsg_c('tickets_url', 'planning'));
+
+    if ($mode === 'open') {
+        $open = true;
+    } elseif ($mode === 'closed') {
+        $open = false;
+    } else {
+        $voting_page = get_page_by_path('stemmen');
+        $ballot = tsg_get_voting_status($voting_page ? $voting_page->ID : 0, $now);
+        $start = $ballot['start'] ?? tsg_planning_date('voting_start');
+        $end = tsg_planning_date('gala_date')->modify('+1 day');
+        $open = $now >= $start && $now < $end;
+    }
+
+    return [
+        'open' => $open && $url !== '',
+        'url' => $url,
+        'label' => tsg_c('tickets_label', 'planning') ?: 'Bestel tickets',
+    ];
+}
+
+/**
+ * Seasonal behavior in Europe/Amsterdam timezone, driven by the dates under
+ * Sportgala → Planning & tickets.
  */
 function tsg_phase() {
     $tz = new DateTimeZone('Europe/Amsterdam');
     $now = new DateTimeImmutable('now', $tz);
-    $at = static function ($date) use ($tz) { return new DateTimeImmutable($date, $tz); };
-    $registration = get_theme_mod('tsg_registration_url', 'https://www.tilburgssportgala.nl/aanmelden-2/');
+    $registration = tsg_registration_url();
     $voting_page = get_page_by_path('stemmen');
     $ballot = tsg_get_voting_status($voting_page ? $voting_page->ID : 0, $now);
+    $registration_closes = tsg_planning_date('registration_end')->modify('+1 day');
+    $gala = tsg_planning_date('gala_date');
+    $gala_label = wp_date('j F Y', $gala->getTimestamp(), $tz);
 
     if ($ballot['status'] === 'open') {
         return ['key' => 'voting', 'eyebrow' => 'Stemperiode',
@@ -75,22 +100,23 @@ function tsg_phase() {
             'url' => $ballot['url'] ?: '#over-het-gala'];
     }
 
-    if ($now < $at('2026-12-21 00:00:00')) {
+    if ($now < $registration_closes) {
         return ['key' => 'registration', 'eyebrow' => 'Aanmelden geopend',
             'headline' => 'Zet een sportprestatie in de spotlights',
-            'message' => 'Meld sportprestaties van 2026 aan voor het Tilburgs Sportgala.',
-            'label' => $registration ? 'Meld een prestatie aan' : 'Bekijk de categorieën',
-            'url' => $registration ?: '#categorieen'];
+            'message' => 'Meld sportprestaties aan voor het Tilburgs Sportgala.',
+            'label' => 'Meld een prestatie aan',
+            'url' => $registration];
     }
-    if ($now < $at('2027-01-01 00:00:00')
-        || ($ballot['status'] === 'upcoming' && $now < $at('2027-01-29 00:00:00'))) {
-        return ['key' => 'waiting', 'eyebrow' => 'Aanmelden gesloten',
+    if ($now < $gala) {
+        return ['key' => 'waiting', 'eyebrow' => $ballot['status'] === 'upcoming' ? 'Aanmelden gesloten' : 'Op naar het gala',
             'headline' => 'De voorpret is begonnen',
-            'message' => 'De aanmeldperiode is voorbij. Houd de website in de gaten voor het stemmen.',
+            'message' => $ballot['status'] === 'upcoming'
+                ? 'De aanmeldperiode is voorbij. Houd de website in de gaten voor het stemmen.'
+                : 'Tot ziens op het Tilburgs Sportgala.',
             'label' => 'Ontdek het Sportgala', 'url' => '#over-het-gala'];
     }
-    if ($now < $at('2027-02-01 00:00:00')) {
-        return ['key' => 'gala', 'eyebrow' => '29 januari 2027 · Gala',
+    if ($now < $gala->modify('+3 days')) {
+        return ['key' => 'gala', 'eyebrow' => $gala_label . ' · Gala',
             'headline' => 'Vandaag vieren we de sport',
             'message' => 'Tilburg zet haar sporthelden in het zonnetje.',
             'label' => 'Ontdek het Sportgala', 'url' => '#over-het-gala'];
@@ -111,18 +137,23 @@ function tsg_is_external($url) {
 ======================================== */
 
 function tsg_social_accounts() {
-    return [
-        'instagram' => [
-            'label' => 'Instagram',
-            'url' => 'https://www.instagram.com/tilburgssportgala/',
-        ],
-        'facebook' => [
-            'label' => 'Facebook',
-            'url' => 'https://www.facebook.com/tilburgssportgala/',
-        ],
-        'linkedin' => [
-            'label' => 'LinkedIn',
-            'url' => 'https://www.linkedin.com/company/stichting-tilburgs-sportgala/',
-        ],
+    $accounts = [
+        'instagram' => ['label' => 'Instagram', 'url' => tsg_c('instagram_url', 'global')],
+        'facebook'  => ['label' => 'Facebook', 'url' => tsg_c('facebook_url', 'global')],
+        'linkedin'  => ['label' => 'LinkedIn', 'url' => tsg_c('linkedin_url', 'global')],
     ];
+    return array_filter($accounts, static function ($account) { return $account['url'] !== ''; });
+}
+
+/** Partner logos from Sportgala → Algemeen. */
+function tsg_partner_logos($home_only = false) {
+    $partners = [];
+    foreach (tsg_c_rows('partners', 'global') as $row) {
+        $image = tsg_image_url($row['logo'] ?? '', 'medium');
+        if (!$image || ($home_only && empty($row['home']))) {
+            continue;
+        }
+        $partners[] = ['name' => $row['name'] ?? '', 'image' => $image, 'url' => tsg_link($row['url'] ?? '')];
+    }
+    return $partners;
 }
