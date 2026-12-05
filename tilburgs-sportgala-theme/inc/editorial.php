@@ -130,7 +130,7 @@ add_action('add_meta_boxes_tsg_edition', static function () {
             <input type="url" class="widefat" id="tsg_edition_ballot_url" name="tsg_edition_ballot_url"
                    value="<?php echo esc_attr($voting['url'] ?? ''); ?>">
         </p>
-        <p>Vul beide dagen in. De laatste stemdag telt mee, in de tijdzone Amsterdam. Met eigen stemdatums is ook een formulierlink voor deze editie nodig. Laat beide datums leeg om de bestaande periode van 1 t/m 28 januari 2027 te gebruiken.</p>
+        <p>Vul beide dagen in. De laatste stemdag telt mee, in de tijdzone Amsterdam. Met eigen stemdatums is ook een formulierlink voor deze editie nodig. Laat beide datums leeg om de stemperiode onder Sportgala → Planning & tickets te gebruiken.</p>
         <?php if (tsg_edition_voting_dates($voting) === null) : ?>
             <p><strong>Vul twee geldige datums in. De laatste stemdag mag niet vóór de eerste liggen.</strong></p>
         <?php endif; ?>
@@ -382,8 +382,8 @@ function tsg_edition_voting_dates($voting) {
     $end = $voting['end'] ?? '';
     if ($start === '' && $end === '') {
         return [
-            'start' => new DateTimeImmutable('2027-01-01', $tz),
-            'end' => new DateTimeImmutable('2027-01-28', $tz),
+            'start' => tsg_planning_date('voting_start'),
+            'end' => tsg_planning_date('voting_end'),
             'custom' => false,
         ];
     }
@@ -405,7 +405,7 @@ function tsg_get_voting_status($page_id, $now = null) {
 
     $url = tsg_https_url($voting['url'] ?? '');
     if (!$url && !$dates['custom']) {
-        $url = tsg_https_url(get_theme_mod('tsg_voting_url', ''));
+        $url = tsg_https_url(tsg_c('voting_url', 'planning') ?: get_theme_mod('tsg_voting_url', ''));
     }
 
     $now = $now ?? new DateTimeImmutable('now', $dates['start']->getTimezone());

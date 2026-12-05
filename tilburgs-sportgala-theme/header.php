@@ -114,10 +114,10 @@ $nav_items = [
 
 <a
     class="header-cta"
-    href="<?php echo esc_url(home_url('/ondersteun-en-win/')); ?>"
+    href="<?php echo esc_url(tsg_link(tsg_c('header_cta_url', 'global'))); ?>"
 >
     <span class="header-cta__label">
-        Steun ons
+        <?php echo esc_html(tsg_c('header_cta_label', 'global')); ?>
     </span>
 
     <span class="header-cta__heart" aria-hidden="true">
@@ -148,7 +148,7 @@ $social_accounts = tsg_social_accounts();
 
 <div class="site-nav-social">
     <span class="site-nav-social__label">
-        VOLG HET SPORTGALA
+        <?php echo esc_html(tsg_c('social_label', 'global')); ?>
     </span>
 
     <div class="site-nav-social__links">

@@ -16,17 +16,9 @@ wp_enqueue_style(
     file_exists($css_file) ? (string) filemtime($css_file) : null
 );
 
-// Name, role and WordPress portrait attachment ID.
-$board_members = [
-    ['Edgar Verkooijen', 'Voorzitter', 173],
-    ['Frans-Jozef Becx', 'Secretaris', 189],
-    ['Eveline de Vries', 'Penningmeester', 178],
-    ['Alphons Bracké', 'Bestuurslid', 174],
-    ['Peter Franken', 'Bestuurslid', 175],
-    ['Susan van Schijndel', 'Bestuurslid', 172],
-    ['Evy van Kempen', 'Bestuurslid', 177],
-    ['Toin Damen', 'Bestuurslid', 176],
-];
+$board_members = array_values(array_filter(tsg_c_rows('board'), static function ($member) {
+    return ($member['name'] ?? '') !== '';
+}));
 
 $portrait_attributes = [
     'class'    => 'tsg-board-caption-photo',
@@ -66,39 +58,24 @@ get_header(null, ['hero_overlay' => true]);
     <div class="container tsg-foundation-feature">
       <div class="tsg-foundation-feature__copy">
         <header>
-          <p class="tsg-about-kicker">De stichting</p>
+          <p class="tsg-about-kicker"><?php echo esc_html(tsg_c('foundation_kicker')); ?></p>
           <h2 id="stichting-titel" class="tsg-about-heading">
-            Een podium voor heel sportend Tilburg
+            <?php echo esc_html(tsg_c('foundation_title')); ?>
           </h2>
         </header>
 
-        <p class="tsg-foundation-feature__lead">
-          Een kampioen staat op het podium. De trainer die jarenlang langs de kant
-          stond, zit vaak in de zaal. Op het Tilburgs Sportgala is er aandacht voor
-          allebei.
-        </p>
+        <p class="tsg-foundation-feature__lead"><?php echo tsg_c_text('foundation_lead'); ?></p>
 
-        <p>
-          Stichting Tilburgs Sportgala organiseert de jaarlijkse uitreiking van
-          de Tilburgse sportprijzen. Amateurs en profs, jeugdteams en individuele
-          sporters, sporters met en zonder beperking komen er samen. Ook de
-          vrijwilligers en verenigingen die sporten in Tilburg mogelijk maken,
-          krijgen er een podium.
-        </p>
+        <?php echo tsg_c_html('foundation_body'); ?>
       </div>
 
-      <?php $foundation_photo = 'assets/images/230126-Tilburgs-Sportgala-2025-126.jpg'; ?>
-      <?php if (is_file(get_theme_file_path($foundation_photo))) : ?>
-        <figure class="tsg-foundation-feature__photo">
-          <img
-            src="<?php echo esc_url(get_theme_file_uri($foundation_photo)); ?>"
-            alt="Winnaars van de verenigingsprijs vieren hun prijs op het podium."
-            width="1772"
-            height="1181"
-            loading="lazy"
-            decoding="async"
-          >
-        </figure>
+      <?php $foundation_photo = tsg_image_tag(tsg_c_raw('foundation_photo'), 'large', [
+          'alt' => tsg_c('foundation_photo_alt'),
+          'loading' => 'lazy',
+          'decoding' => 'async',
+      ]); ?>
+      <?php if ($foundation_photo) : ?>
+        <figure class="tsg-foundation-feature__photo"><?php echo $foundation_photo; ?></figure>
       <?php endif; ?>
     </div>
   </section>
@@ -111,16 +88,16 @@ get_header(null, ['hero_overlay' => true]);
     <div class="container">
 
       <div class="tsg-board-stage" data-board-stage>
-        <h2 id="bestuur-titel">De mensen achter het applaus</h2>
+        <h2 id="bestuur-titel"><?php echo esc_html(tsg_c('board_title')); ?></h2>
 
-        <p class="tsg-board-stage__intro">
-          Dit zijn de bestuursleden van Stichting Tilburgs Sportgala.
-        </p>
+        <p class="tsg-board-stage__intro"><?php echo esc_html(tsg_c('board_intro')); ?></p>
 
-        <div class="tsg-board-stage__lineup">
+        <?php $board_count = max(1, count($board_members)); ?>
+        <div class="tsg-board-stage__lineup" style="--board-count: <?php echo (int) $board_count; ?>; --board-mobile-count: <?php echo (int) min(5, (int) ceil($board_count / 2)); ?>;">
           <span class="tsg-board-stage__beam" aria-hidden="true"></span>
 
-          <?php foreach ($board_members as $index => [$name, $role, $portrait_id]) : ?>
+          <?php foreach ($board_members as $index => $member) : ?>
+            <?php [$name, $role, $portrait] = [$member['name'], $member['role'] ?? '', $member['photo'] ?? '']; ?>
             <button
               type="button"
               class="tsg-board-stage__person"
@@ -132,16 +109,7 @@ get_header(null, ['hero_overlay' => true]);
               <span class="tsg-board-stage__figure" aria-hidden="true"></span>
 
               <template class="tsg-board-stage__portrait-template">
-                <?php
-                if ($portrait_id) {
-                    echo wp_get_attachment_image(
-                        $portrait_id,
-                        'thumbnail',
-                        false,
-                        $portrait_attributes
-                    );
-                }
-                ?>
+                <?php echo tsg_image_tag($portrait, 'thumbnail', $portrait_attributes); ?>
               </template>
             </button>
           <?php endforeach; ?>
@@ -149,45 +117,29 @@ get_header(null, ['hero_overlay' => true]);
 
         <div class="tsg-board-stage__caption">
           <span class="tsg-board-stage__caption-photo" data-stage-photo>
-            <?php
-            echo wp_get_attachment_image(
-                $board_members[0][2],
-                'thumbnail',
-                false,
-                $portrait_attributes
-            );
-            ?>
+            <?php echo tsg_image_tag($board_members[0]['photo'] ?? '', 'thumbnail', $portrait_attributes); ?>
           </span>
 
           <div class="tsg-board-stage__identity">
-            <strong data-stage-name><?php echo esc_html($board_members[0][0]); ?></strong>
-            <span data-stage-role><?php echo esc_html($board_members[0][1]); ?></span>
+            <strong data-stage-name><?php echo esc_html($board_members[0]['name'] ?? ''); ?></strong>
+            <span data-stage-role><?php echo esc_html($board_members[0]['role'] ?? ''); ?></span>
           </div>
         </div>
       </div>
 
       <div id="de-jury" class="tsg-about-board__jury tsg-jury-panel">
         <header>
-          <h2 id="jury-titel" class="tsg-about-heading">De jury</h2>
-          <p class="tsg-jury-panel__summary">
-            <strong>5 juryleden</strong> uit de sport, de sportmedia,
-            de sportraad en het gemeentebestuur.
-          </p>
+          <h2 id="jury-titel" class="tsg-about-heading"><?php echo esc_html(tsg_c('jury_title')); ?></h2>
+          <div class="tsg-jury-panel__summary"><?php echo tsg_c_html('jury_summary'); ?></div>
         </header>
 
         <ol class="tsg-jury-panel__steps" role="list" aria-labelledby="jury-titel">
+          <?php foreach (tsg_c_rows('jury_steps') as $step) : ?>
           <li>
-            <h3>Beoordelen</h3>
-            <p>De jury beoordeelt de aanmeldingen.</p>
+            <h3><?php echo esc_html($step['title'] ?? ''); ?></h3>
+            <p><?php echo esc_html($step['text'] ?? ''); ?></p>
           </li>
-          <li>
-            <h3>Nomineren</h3>
-            <p>Met een puntensysteem bepaalt de jury wie er genomineerd worden.</p>
-          </li>
-          <li>
-            <h3>Winnaars kiezen</h3>
-            <p>Bij de keuze van de winnaars tellen ook de stemmen van het publiek mee.</p>
-          </li>
+          <?php endforeach; ?>
         </ol>
       </div>
 
@@ -213,7 +165,7 @@ get_header(null, ['hero_overlay' => true]);
     >
       <div class="container">
         
-        <h2 id="nieuws-titel" class="tsg-about-heading">Rondom het Sportgala</h2>
+        <h2 id="nieuws-titel" class="tsg-about-heading"><?php echo esc_html(tsg_c('news_title')); ?></h2>
 
         <div class="tsg-news-list">
           <?php while ($sportgala_news->have_posts()) : $sportgala_news->the_post(); ?>
@@ -269,59 +221,32 @@ get_header(null, ['hero_overlay' => true]);
   >
     <div class="container">
 
-      <h2 id="geschiedenis-titel" class="tsg-about-heading">Van stadhuis tot Sportgala</h2>
+      <h2 id="geschiedenis-titel" class="tsg-about-heading"><?php echo esc_html(tsg_c('history_title')); ?></h2>
 
       <ol class="tsg-history-milestones" role="list">
-        <li>
-          <p class="tsg-history-milestones__date">Jaren tachtig</p>
+        <?php foreach (tsg_c_rows('history') as $milestone) : ?>
+        <li<?php echo !empty($milestone['highlight']) ? ' class="tsg-history-milestones__turning-point"' : ''; ?>>
+          <p class="tsg-history-milestones__date">
+            <?php if (preg_match('/^\d{4}$/', $milestone['date'] ?? '')) : ?>
+              <time datetime="<?php echo esc_attr($milestone['date']); ?>"><?php echo esc_html($milestone['date']); ?></time>
+            <?php else : ?>
+              <?php echo esc_html($milestone['date'] ?? ''); ?>
+            <?php endif; ?>
+          </p>
           <div class="tsg-history-milestones__story">
-            <h3>Een oorkonde op het stadhuis</h3><br>
-            <p>
-              Wie als Tilburgse sporter een bijzondere prestatie leverde, werd
-              ontvangen in de burgerhal van het stadhuis. Daar overhandigde de
-              sportwethouder de kampioenen een oorkonde.
-            </p>
+            <h3><?php echo esc_html($milestone['title'] ?? ''); ?></h3><br>
+            <p><?php echo nl2br(esc_html($milestone['text'] ?? ''), false); ?></p>
           </div>
-        </li>
-
-        <li class="tsg-history-milestones__turning-point">
-          <p class="tsg-history-milestones__date"><time datetime="1992">1992</time></p>
-          <div class="tsg-history-milestones__story">
-            <h3>De Tilburgse Sportprijzen ontstaan</h3><br>
-            <p>
-              Op initiatief van Herman Westendorp, directeur van Pellikaan
-              Sportcentrum aan de Rückertbaan, en Harry Nefs, hoofd sportbeleid
-              bij de gemeente Tilburg, kwamen er Tilburgse Sportprijzen.
-              Sinds 1992 worden die tijdens een feestelijk programma uitgereikt.
-            </p>
-          </div>
-        </li>
-
-        <li>
-          <p class="tsg-history-milestones__date">Vandaag</p>
-          <div class="tsg-history-milestones__story">
-            <h3>Een podium voor Tilburg</h3><br>
-            <p>
-              De huldiging heeft door de jaren heen op verschillende plekken
-              in Tilburg plaatsgevonden. Inmiddels brengt het Sportgala elk jaar
-              sporters, trainers, vrijwilligers en supporters samen. Ook jong
-              talent krijgt een eigen podium met de Jeugdsport Stimuleringsprijs.
-            </p>
-          </div>
-          <?php $history_photo = 'assets/images/230126-Tilburgs-Sportgala-2025-194.jpg'; ?>
-          <?php if (is_file(get_theme_file_path($history_photo))) : ?>
-            <figure class="tsg-history-milestones__photo">
-              <img
-                src="<?php echo esc_url(get_theme_file_uri($history_photo)); ?>"
-                alt="Liveband tijdens het Tilburgs Sportgala."
-                width="1772"
-                height="1181"
-                loading="lazy"
-                decoding="async"
-              >
-            </figure>
+          <?php $milestone_photo = tsg_image_tag($milestone['photo'] ?? '', 'large', [
+              'alt' => $milestone['photo_alt'] ?? '',
+              'loading' => 'lazy',
+              'decoding' => 'async',
+          ]); ?>
+          <?php if ($milestone_photo) : ?>
+            <figure class="tsg-history-milestones__photo"><?php echo $milestone_photo; ?></figure>
           <?php endif; ?>
         </li>
+        <?php endforeach; ?>
       </ol>
     </div>
   </section>

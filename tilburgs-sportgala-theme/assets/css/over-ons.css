@@ -90,6 +90,10 @@
     color: var(--tsg-about-copy);
 }
 
+.tsg-over-ons .tsg-jury-panel__summary p {
+    margin: 0;
+}
+
 .tsg-over-ons .tsg-jury-panel__summary strong {
     color: var(--tsg-about-gold);
 }

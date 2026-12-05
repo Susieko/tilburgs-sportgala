@@ -1,4 +1,16 @@
-# Tilburgs Sportgala — WordPress custom theme v0.2.0 (navigation + hero)
+# Tilburgs Sportgala — WordPress custom theme v0.3.0
+
+## Inhoud bewerken (v0.3)
+
+Alle teksten, foto’s en links die eerder in de templates stonden, zijn nu in WordPress te bewerken. Er is geen extra plugin nodig.
+
+- **Sportgala → Algemeen & footer**: galadatum, tijd en locatie, de knop rechtsboven, social media, footergegevens en de partnerlogo’s.
+- **Sportgala → Homepage**: alle teksten en afbeeldingen van de homepage, inclusief de categorieën in de spotlight.
+- **Sportgala → Planning & tickets**: einde aanmelden, de stemperiode (standaard 5 t/m 28 januari 2027), de galadatum, de stemlink en de ticketverkoop. Tickets bestellen gaat automatisch open op de eerste stemdag. De knop verschijnt pas als er een ticketlink is ingevuld.
+- **Pagina’s → [pagina] → Pagina-inhoud**: elke pagina met een themasjabloon heeft onder de editor een eigen blok met de teksten van die pagina. In de nieuwe editor staat dit blok onderaan onder **Meta Boxes**; klap het open met het pijltje.
+
+Lijsten (bestuursleden, categorieën, winnaars, sponsortabel, mijlpalen) kun je aanvullen, verwijderen en met ↑ ↓ op volgorde zetten. Een leeg gemaakt veld blijft leeg op de site. De standaardteksten staan in `inc/content-schemas.php`.
+
 
 **Doel:** Een werkende en responsive homepage-basis voor het Sportgala. Dit is een startversie, **niet** de finale pixel-perfect vertaling van de bestaande Figma-desktopmockup. Daarvoor zijn een node-specifieke Figma-link en de originele media nodig.
 

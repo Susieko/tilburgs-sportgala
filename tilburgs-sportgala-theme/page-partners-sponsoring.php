@@ -16,22 +16,12 @@ wp_enqueue_style(
     file_exists($css_file) ? (string) filemtime($css_file) : null
 );
 
-$partner_logos = require get_theme_file_path('template-parts/partner-logos.php');
-
-$partner_logos[] = [
-    'name'  => 'Ik ben Bap',
-    'image' => 'https://www.tilburgssportgala.nl/wp-content/uploads/2018/12/Ik-ben-Bap.jpg',
-];
-
-$partner_logos[] = [
-    'name'  => 'Boekenschop',
-    'image' => 'https://www.tilburgssportgala.nl/wp-content/uploads/2023/11/Logo-Boekenschop-2023-8.75-MB-2.png',
-];
+$partner_logos = tsg_partner_logos();
 
 $sponsor_amounts = [
-    'brons'  => 'Tot € 1.000',
-    'zilver' => '€ 2.500',
-    'goud'   => '€ 5.000',
+    'brons'  => tsg_c('amount_brons'),
+    'zilver' => tsg_c('amount_zilver'),
+    'goud'   => tsg_c('amount_goud'),
 ];
 
 get_header(null, ['hero_overlay' => true]);
@@ -52,7 +42,7 @@ get_header(null, ['hero_overlay' => true]);
 >
   <div class="container tsg-recap-content">
     <header class="tsg-recap-heading">
-      <h2 id="onze-partners-title">Onze partners</h2>
+      <h2 id="onze-partners-title"><?php echo esc_html(tsg_c('partners_title')); ?></h2>
     </header>
   </div>
 
@@ -70,12 +60,14 @@ get_header(null, ['hero_overlay' => true]);
         >
           <?php foreach ($partner_logos as $partner) : ?>
             <li class="gala-partners__logo-card">
+              <?php if ($partner['url'] && !$is_duplicate) : ?><a href="<?php echo esc_url($partner['url']); ?>" target="_blank" rel="noopener"><?php endif; ?>
               <img
                 src="<?php echo esc_url($partner['image']); ?>"
                 alt="<?php echo esc_attr($is_duplicate ? '' : $partner['name']); ?>"
                 loading="lazy"
                 decoding="async"
               >
+              <?php if ($partner['url'] && !$is_duplicate) : ?></a><?php endif; ?>
             </li>
           <?php endforeach; ?>
         </ul>
@@ -89,26 +81,18 @@ get_header(null, ['hero_overlay' => true]);
       aria-labelledby="sponsor-story-title"
     >
       <div class="container tsg-recap-content tsg-sponsor-story__inner">
-        <figure class="tsg-sponsor-story__photo">
-          <img
-            src="<?php echo esc_url(content_url('uploads/2026/11/230126-Tilburgs-Sportgala-2025-151.jpg')); ?>"
-            alt=""
-            loading="lazy"
-            decoding="async"
-          >
-        </figure>
+        <?php $story_photo = tsg_image_tag(tsg_c_raw('story_photo'), 'large', ['alt' => '', 'loading' => 'lazy', 'decoding' => 'async']); ?>
+        <?php if ($story_photo) : ?>
+        <figure class="tsg-sponsor-story__photo"><?php echo $story_photo; ?></figure>
+        <?php endif; ?>
 
         <div class="tsg-sponsor-story__copy">
-          <h2 id="sponsor-story-title">Help het gala gratis te houden</h2>
+          <h2 id="sponsor-story-title"><?php echo esc_html(tsg_c('story_title')); ?></h2>
 
-          <p>
-            Als een Tilburgse sporter een prijs krijgt, wil je dat de trainer,
-            de ploeggenoten en de familie erbij kunnen zijn. Daarom is de toegang
-            tot het Tilburgs Sportgala gratis. Als sponsor help je dat mogelijk te maken.
-          </p>
+          <?php echo tsg_c_html('story_text'); ?>
 
           <a class="tsg-recap-text-link" href="#sponsormogelijkheden">
-            Vergelijk de sponsorpakketten <span aria-hidden="true">↓</span>
+            <?php echo esc_html(tsg_c('story_link')); ?> <span aria-hidden="true">↓</span>
           </a>
         </div>
       </div>
@@ -123,14 +107,9 @@ get_header(null, ['hero_overlay' => true]);
 
         <div class="tsg-packages-intro">
           <header class="tsg-recap-heading tsg-packages-intro__copy">
-            <h2 id="sponsor-packages-title">Sponsormogelijkheden</h2>
+            <h2 id="sponsor-packages-title"><?php echo esc_html(tsg_c('packages_title')); ?></h2>
 
-            <p>
-              Met elk pakket krijgt je organisatie een plek op de sponsorwand,
-              op de website, op Instagram, Facebook en LinkedIn en in de filmimpressie
-              van het gala. De duur en omvang van de vermeldingen en de plek en grootte
-              van het logo op de sponsorwand verschillen per pakket.
-            </p>
+            <p><?php echo tsg_c_text('packages_intro'); ?></p>
           </header>
 
           <div class="tsg-podium" aria-hidden="true">
@@ -178,54 +157,30 @@ get_header(null, ['hero_overlay' => true]);
                 <td><?php echo esc_html($sponsor_amounts['zilver']); ?></td>
                 <td><?php echo esc_html($sponsor_amounts['goud']); ?></td>
               </tr>
+              <?php foreach (tsg_c_rows('table_rows') as $table_row) : ?>
               <tr>
-                <th scope="row">Minimale looptijd</th>
-                <td>1 jaar</td>
-                <td>3 jaar</td>
-                <td>3 jaar</td>
+                <th scope="row"><?php echo esc_html($table_row['label'] ?? ''); ?></th>
+                <td><?php echo esc_html($table_row['brons'] ?? ''); ?></td>
+                <td><?php echo esc_html($table_row['zilver'] ?? ''); ?></td>
+                <td><?php echo esc_html($table_row['goud'] ?? ''); ?></td>
               </tr>
-              <tr>
-                <th scope="row">VIP-ontvangst Sportgala</th>
-                <td>2 personen</td>
-                <td>4 personen</td>
-                <td>4 personen</td>
-              </tr>
-              <tr>
-                <th scope="row">Eigen reclamemateriaal plaatsen</th>
-                <td>Nee</td>
-                <td>In overleg</td>
-                <td>In overleg</td>
-              </tr>
-              <tr>
-                <th scope="row">Bedrijfsnaam gekoppeld aan een sportprijs</th>
-                <td>Nee</td>
-                <td>Ja</td>
-                <td>Ja</td>
-              </tr>
-              <tr>
-                <th scope="row">VIP-activiteit bij Willem II</th>
-                <td>Nee</td>
-                <td>Nee</td>
-                <td>4 personen</td>
-              </tr>
+              <?php endforeach; ?>
             </tbody>
           </table>
         </div>
 
-        <p class="tsg-sponsor-packages__note">
-          De VIP-ontvangst bij het Sportgala is inclusief voorontvangst en
-          vijf consumpties per persoon voor de afterparty. Bij eigen
-          reclamemateriaal hangen de grootte en locatie af van het pakket.
-        </p>
+        <?php if (tsg_c('packages_note') !== '') : ?>
+        <p class="tsg-sponsor-packages__note"><?php echo tsg_c_text('packages_note'); ?></p>
+        <?php endif; ?>
 
         <div class="tsg-stemmen-content">
           <div class="wp-block-buttons">
             <div class="wp-block-button">
               <a
                 class="wp-block-button__link"
-                href="mailto:info@tilburgssportgala.nl?subject=Sponsorpakketten%20Tilburgs%20Sportgala"
+                href="<?php echo esc_url(tsg_link(tsg_c('packages_button_url'))); ?>"
               >
-                Mail over de sponsorpakketten
+                <?php echo esc_html(tsg_c('packages_button')); ?>
               </a>
             </div>
           </div>
@@ -273,4 +228,4 @@ get_header(null, ['hero_overlay' => true]);
 })();
 </script>
 
-<?php get_footer(); ?>
+<?php get_footer(); ?>

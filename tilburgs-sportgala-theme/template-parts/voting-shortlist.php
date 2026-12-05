@@ -7,7 +7,7 @@ $shortlist = $args['shortlist'];
 <section class="tsg-recap-section tsg-recap-section--winners tsg-voting-shortlist" id="stem-genomineerden" aria-labelledby="stem-genomineerden-title">
     <div class="container tsg-recap-content">
         <header class="tsg-recap-heading">
-            <h2 id="stem-genomineerden-title">Genomineerden</h2>
+            <h2 id="stem-genomineerden-title"><?php echo esc_html(tsg_c('shortlist_title')); ?></h2>
             <p><?php echo esc_html(get_the_title($shortlist['edition'])); ?></p>
         </header>
 

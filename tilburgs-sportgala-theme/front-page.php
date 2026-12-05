@@ -1,43 +1,10 @@
-
 <?php
 get_header();
 
 $phase = tsg_phase();
-
-$recap = get_theme_mod(
-    'tsg_recap_url',
-    'https://www.tilburgssportgala.nl/foto-en-film-impressie-2023/'
-);
-
-$categories = [
-    ['01', 'Sportman & Sportvrouw', 'Een podium voor bijzondere individuele prestaties.'],
-    ['02', 'Sporter met beperking', 'Erkenning voor sportprestaties zonder grenzen.'],
-    ['03', 'Sportploeg & Team', 'Voor teams die samen het verschil maken.'],
-    ['04', 'Jeugdsport', 'Talent en ontwikkeling verdienen aandacht.'],
-    ['05', 'Sportvrijwilliger', 'Voor de mensen die sport mogelijk maken.'],
-    ['06', 'Sportvereniging', 'Samen bouwen aan een sportieve stad.'],
-];
-
-
-$featured_categories = [
-    [
-        'title' => 'Individuele sportprestatie',
-        'slug'  => 'individual',
-    ],
-    [
-        'title' => 'Sportteam / ploeg',
-        'slug'  => 'team',
-    ],
-    [
-        'title' => 'Sportvrijwilliger',
-        'slug'  => 'volunteer',
-    ],
-    [
-        'title' => 'Sportvereniging van het jaar',
-        'slug'  => 'club',
-    ],
-];
-
+$tickets = tsg_tickets();
+$hero_image = tsg_c_raw('hero_image');
+$spotlight = tsg_c_rows('spotlight');
 ?>
 
 
@@ -54,6 +21,7 @@ $featured_categories = [
 
             <!-- Performers -->
             <div class="hero-art" aria-hidden="true">
+<?php if ($hero_image === 'assets/images/hero-image.webp') : ?>
                 <img
     src="<?php echo esc_url(get_theme_file_uri('assets/images/hero-image.webp')); ?>"
     srcset="<?php echo esc_url(get_theme_file_uri('assets/images/hero-image-480.webp')); ?> 480w,
@@ -66,6 +34,9 @@ $featured_categories = [
     height="941"
     fetchpriority="high"
 >
+<?php else : ?>
+                <?php echo tsg_image_tag($hero_image, 'full', ['alt' => '', 'fetchpriority' => 'high', 'sizes' => '(max-width: 620px) 100vw, 75vw']); ?>
+<?php endif; ?>
             </div>
 
             <div class="hero-glitter" aria-hidden="true"></div>
@@ -74,9 +45,9 @@ $featured_categories = [
             <div class="hero-copy">
 
                 <h1 id="hero-heading">
-                    Trots op onze<br>
-                    Tilburgse<br>
-                    <span>Sporters</span>
+                    <?php echo esc_html(tsg_c('hero_title_1')); ?><br>
+                    <?php echo esc_html(tsg_c('hero_title_2')); ?><br>
+                    <span><?php echo esc_html(tsg_c('hero_title_3')); ?></span>
                 </h1>
 
                 <p class="hero-date">
@@ -97,7 +68,7 @@ $featured_categories = [
                         <path d="M8 15h3v3H8z"/>
                     </svg>
 
-                    Vrijdag 29 januari 2027
+                    <?php echo esc_html(tsg_c('event_date_label', 'global')); ?>
                 </p>
 
                 
@@ -111,13 +82,13 @@ $featured_categories = [
                             <circle cx="12" cy="12" r="9"></circle>
                             <path d="M12 7v5l3 2"></path>
                         </svg>
-                        20:00 uur
+                        <?php echo esc_html(tsg_c('event_time', 'global')); ?>
                     </span>
 
                     <a
                         class="hero-event-meta__location"
-                        href="https://www.google.com/maps/search/?api=1&amp;query=Louis%20Bouwmeesterplein%201%2C%20Tilburg"
-                        aria-label="Bekijk de locatie van Schouwburg en Concertzaal Tilburg op de kaart"
+                        href="<?php echo esc_url(tsg_c('venue_map_url', 'global')); ?>"
+                        aria-label="<?php echo esc_attr('Bekijk de locatie van ' . tsg_c('venue_name', 'global') . ' op de kaart'); ?>"
                     >
                         <svg viewBox="0 0 24 24"
                              fill="none"
@@ -127,37 +98,41 @@ $featured_categories = [
                             <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
                             <circle cx="12" cy="10" r="2.5"></circle>
                         </svg>
-                        Schouwburg &amp; Concertzaal Tilburg
+                        <?php echo esc_html(tsg_c('venue_name', 'global')); ?>
                         <span aria-hidden="true">↗</span>
                     </a>
                 </div>
 
 
-                <p class="hero-lead">
-                    Beleef het mee! Een feestelijke avond voor alle
-                    Tilburgers, waar onze sporters worden gehuldigd.
-                </p>
+                <p class="hero-lead"><?php echo tsg_c_text('hero_lead'); ?></p>
 
-             <?php
+<?php
 $hero_primary_by_phase = [
-    'registration' => ['Meld een prestatie aan', '/aanmelden-prestaties/#categorieen'],
-    'voting'       => ['Stem op jouw favoriet', '/stemmen/'],
+    'registration' => [tsg_c('hero_btn_register'), tsg_registration_url()],
+    'voting'       => [tsg_c('hero_btn_vote'), home_url('/stemmen/')],
 ];
 
-[$hero_label, $hero_path] = $hero_primary_by_phase[$phase['key']]
-    ?? ['Meer over het Sportgala', '/over-ons/'];
+[$hero_label, $hero_url] = $hero_primary_by_phase[$phase['key']]
+    ?? [tsg_c('hero_btn_default'), tsg_link(tsg_c('hero_btn_default_url'))];
 ?>
 
 <div class="hero-actions">
-    <a class="button button-gold" href="<?php echo esc_url(home_url($hero_path)); ?>">
+    <a class="button button-gold" href="<?php echo esc_url($hero_url); ?>">
         <?php echo esc_html($hero_label); ?>
         <span aria-hidden="true">→</span>
     </a>
 
-    <a class="button button-outline" href="<?php echo esc_url(home_url('/terugblik/')); ?>">
-        Bekijk de terugblik
+    <?php if ($tickets['open']) : ?>
+    <a class="button button-outline button-tickets" href="<?php echo esc_url($tickets['url']); ?>">
+        <?php echo esc_html($tickets['label']); ?>
         <span aria-hidden="true">→</span>
     </a>
+    <?php else : ?>
+    <a class="button button-outline" href="<?php echo esc_url(tsg_link(tsg_c('hero_btn_recap_url'))); ?>">
+        <?php echo esc_html(tsg_c('hero_btn_recap')); ?>
+        <span aria-hidden="true">→</span>
+    </a>
+    <?php endif; ?>
 </div>
 
                 <div class="phase-pill">
@@ -175,25 +150,7 @@ $hero_primary_by_phase = [
             ====================================== -->
 
 
-            <?php
-            $gala_steps = [
-                [
-                    'icon' => 'nominate',
-                    'title' => 'Aanmelden',
-                    'description' => 'Nomineer sporters',
-                ],
-                [
-                    'icon' => 'voters',
-                    'title' => 'Stemmen',
-                    'description' => 'Breng je stem uit',
-                ],
-                [
-                    'icon' => 'trophy',
-                    'title' => 'Het gala',
-                    'description' => 'Vier de winnaars',
-                ],
-            ];
-            ?>
+            <?php $gala_steps = tsg_c_rows('steps'); ?>
 
             <div class="gala-milestones" aria-label="De drie stappen van het Sportgala">
 
@@ -285,9 +242,9 @@ $hero_primary_by_phase = [
                                 <use href="#gala-icon-<?php echo esc_attr($step['icon']); ?>"></use>
                             </svg>
 
-                            <h2><?php echo esc_html($step['title']); ?></h2>
+                            <h2><?php echo esc_html($step['title'] ?? ''); ?></h2>
 
-                            <p><?php echo esc_html($step['description']); ?></p>
+                            <p><?php echo esc_html($step['text'] ?? ''); ?></p>
 
                         </div>
 
@@ -309,7 +266,7 @@ $hero_primary_by_phase = [
 
             <a href="#categorieen" class="hero-scroll-link">
 
-                <span>SCROLL OM TE ONTDEKKEN</span>
+                <span><?php echo esc_html(tsg_c('hero_scroll')); ?></span>
 
                 <svg
                     viewBox="0 0 24 24"
@@ -348,7 +305,7 @@ $hero_primary_by_phase = [
 
 <h2 id="categories-heading">
 
-Voor wie juicht Tilburg?
+<?php echo esc_html(tsg_c('categories_title')); ?>
 <span class="category-title-sparkle" aria-hidden="true">✦</span>
 
 </h2>
@@ -356,11 +313,7 @@ Voor wie juicht Tilburg?
 
                 </div>
 
-                <p>
-                    Van individuele topprestaties tot de mensen
-                    achter de schermen: het Sportgala zet de
-                    sportwereld van Tilburg in het licht.
-                </p>
+                <p><?php echo tsg_c_text('categories_intro'); ?></p>
 
             </div>
 
@@ -374,62 +327,41 @@ Voor wie juicht Tilburg?
 <!-- Category navigation -->
 
 <!-- Interactive category navigation -->
+<?php
+$is_nomination_phase = $phase['key'] === 'registration';
+$spotlight_data = [];
+foreach ($spotlight as $index => $item) {
+    $spotlight_data['cat-' . $index] = [
+        'label' => mb_strtoupper($item['label'] ?? ''),
+        'title' => $item['title'] ?? '',
+        'accent' => $item['accent'] ?? '',
+        'description' => $item['text'] ?? '',
+        'image' => tsg_image_url($item['image'] ?? '', 'large'),
+        'link' => $is_nomination_phase ? tsg_link($item['link'] ?? '') : $hero_url,
+        'button' => $is_nomination_phase ? ($item['button'] ?? '') : $hero_label,
+    ];
+}
+$spotlight_keys = array_keys($spotlight_data);
+$spotlight_count = count($spotlight_keys);
+$spotlight_first = $spotlight_data[$spotlight_keys[0] ?? ''] ?? null;
+$spotlight_prev = $spotlight_count > 1 ? $spotlight_data[$spotlight_keys[$spotlight_count - 1]] : null;
+$spotlight_next = $spotlight_count > 1 ? $spotlight_data[$spotlight_keys[1]] : null;
+?>
+<?php if ($spotlight_first) : ?>
 <div class="spotlight-categories"
-     aria-label="Sportgala categorieën">
+     aria-label="Sportgala categorieën"
+     data-spotlight-data="<?php echo esc_attr(wp_json_encode($spotlight_data)); ?>">
 
+    <?php foreach ($spotlight as $index => $item) : ?>
     <button type="button"
-        class="spotlight-category is-active"
-        data-spotlight="individual"
-        aria-pressed="true">
+        class="spotlight-category<?php echo $index === 0 ? ' is-active' : ''; ?>"
+        data-spotlight="<?php echo esc_attr('cat-' . $index); ?>"
+        aria-pressed="<?php echo $index === 0 ? 'true' : 'false'; ?>">
         <span class="spotlight-category-icon"
-              aria-hidden="true">★</span>
-        <span>Individuele sportprestatie</span>
+              aria-hidden="true"><?php echo esc_html($item['icon'] ?? ''); ?></span>
+        <span><?php echo esc_html($item['label'] ?? ''); ?></span>
     </button>
-
-    <button type="button"
-        class="spotlight-category"
-        data-spotlight="adapted"
-        aria-pressed="false">
-        <span class="spotlight-category-icon"
-              aria-hidden="true">♿</span>
-        <span>Sporter met beperking</span>
-    </button>
-
-    <button type="button"
-        class="spotlight-category"
-        data-spotlight="team"
-        aria-pressed="false">
-        <span class="spotlight-category-icon"
-              aria-hidden="true">♧</span>
-        <span>Sportteam / ploeg</span>
-    </button>
-
-    <button type="button"
-        class="spotlight-category"
-        data-spotlight="youth"
-        aria-pressed="false">
-        <span class="spotlight-category-icon"
-              aria-hidden="true">✦</span>
-        <span>Jeugdsport</span>
-    </button>
-
-    <button type="button"
-        class="spotlight-category"
-        data-spotlight="volunteer"
-        aria-pressed="false">
-        <span class="spotlight-category-icon"
-              aria-hidden="true">♡</span>
-        <span>Sportvrijwilliger</span>
-    </button>
-
-    <button type="button"
-        class="spotlight-category"
-        data-spotlight="club"
-        aria-pressed="false">
-        <span class="spotlight-category-icon"
-              aria-hidden="true">♛</span>
-        <span>Sportvereniging</span>
-    </button>
+    <?php endforeach; ?>
 
 </div>
 
@@ -440,35 +372,35 @@ Voor wie juicht Tilburg?
 
     <div class="spotlight-stage-glow" aria-hidden="true"></div>
 
-    <!-- Left preview -->
-    <article class="spotlight-preview spotlight-preview--left">
+    <?php foreach (['left' => $spotlight_prev, 'right' => $spotlight_next] as $side => $preview) : ?>
+    <?php if (!$preview) { continue; } ?>
+    <article class="spotlight-preview spotlight-preview--<?php echo esc_attr($side); ?>">
 
         <img
-            src="<?php echo esc_url(get_theme_file_uri('assets/images/category-team.webp')); ?>"
+            src="<?php echo esc_url($preview['image']); ?>"
             alt=""
             loading="lazy"
         >
 
         <div class="spotlight-preview-content">
-            <span>SPORTTEAM / PLOEG</span>
-            <h3>Samen sterker</h3>
+            <span><?php echo esc_html($preview['label']); ?></span>
+            <h3><?php echo esc_html(trim($preview['title'] . ' ' . $preview['accent'])); ?></h3>
         </div>
-        
+
 <button
     type="button"
     class="spotlight-preview-trigger"
-    aria-label="Bekijk Sportteam / ploeg">
+    aria-label="<?php echo esc_attr('Bekijk ' . mb_strtolower($preview['label'])); ?>">
 </button>
 
-
     </article>
-
+    <?php if ($side === 'left') : ?>
 
     <!-- Main featured category -->
     <article class="spotlight-feature">
 
         <img
-            src="<?php echo esc_url(get_theme_file_uri('assets/images/category-individual.webp')); ?>"
+            src="<?php echo esc_url($spotlight_first['image']); ?>"
             alt=""
             loading="lazy"
         >
@@ -476,36 +408,24 @@ Voor wie juicht Tilburg?
         <div class="spotlight-feature-content">
 
             <p class="spotlight-eyebrow">
-                INDIVIDUELE SPORTPRESTATIE
+                <?php echo esc_html($spotlight_first['label']); ?>
             </p>
 
             <h3>
-                Doorzetters<br>
-                in de <em>spotlight</em>
+                <?php echo esc_html($spotlight_first['title']); ?><br>
+                <em><?php echo esc_html($spotlight_first['accent']); ?></em>
             </h3>
 
             <p class="spotlight-description">
-                Bijzondere sporters die met talent,
-                hard werken en passie het verschil
-                maken — op én naast het veld.
+                <?php echo esc_html($spotlight_first['description']); ?>
             </p>
-
-            <?php
-$is_nomination_phase = $phase['key'] === 'registration';
-$nomination_url = home_url('/aanmelden-prestaties/');
-?>
 
 <a
     class="spotlight-button"
-    href="<?php echo esc_url($is_nomination_phase
-        ? $nomination_url . '#individuele-sporter'
-        : home_url($hero_path)); ?>"
-    <?php if ($is_nomination_phase) : ?>
-        data-nomination-url="<?php echo esc_url($nomination_url); ?>"
-    <?php endif; ?>
+    href="<?php echo esc_url($spotlight_first['link']); ?>"
 >
     <span data-spotlight-label>
-        <?php echo esc_html($is_nomination_phase ? 'Meld een prestatie aan' : $hero_label); ?>
+        <?php echo esc_html($spotlight_first['button']); ?>
     </span>
     <span aria-hidden="true">→</span>
 </a>
@@ -513,41 +433,19 @@ $nomination_url = home_url('/aanmelden-prestaties/');
         </div>
 
     </article>
-
-
-    <!-- Right preview -->
-    <article class="spotlight-preview spotlight-preview--right">
-
-        <img
-            src="<?php echo esc_url(get_theme_file_uri('assets/images/category-volunteer.webp')); ?>"
-            alt=""
-            loading="lazy"
-        >
-
-        <div class="spotlight-preview-content">
-            <span>SPORTVRIJWILLIGER</span>
-            <h3>Mensen maken sport</h3>
-        </div>
-
-<button
-    type="button"
-    class="spotlight-preview-trigger"
-    aria-label="Bekijk Sportvrijwilliger">
-</button>
-
-    </article>
+    <?php endif; ?>
+    <?php endforeach; ?>
 
 </div>
+<?php endif; ?>
 <!-- END spotlight-stage -->
 
 
 
 
-            <p class="section-note">
-                Categorieën zijn samengevat voor het ontwerp;
-                de definitieve benamingen en criteria stemmen
-                we af met de organisatie.
-            </p>
+            <?php if (tsg_c('categories_note') !== '') : ?>
+            <p class="section-note"><?php echo tsg_c_text('categories_note'); ?></p>
+            <?php endif; ?>
 
         </div>
 
@@ -567,7 +465,7 @@ $nomination_url = home_url('/aanmelden-prestaties/');
         <div class="gala-scoreboard__heading">
 
             <h2 id="scoreboard-title">
-                Waarom het Sportgala?
+                <?php echo esc_html(tsg_c('why_title')); ?>
             </h2>
         </div>
 
@@ -601,26 +499,15 @@ $nomination_url = home_url('/aanmelden-prestaties/');
                 <div class="gala-scoreboard__entries">
 
                     <?php
-                    $score_values = [
-                        [
-                            'number' => '01',
-                            'title'  => 'Sport verbindt',
-                            'text'   => 'Het brengt mensen samen en maakt Tilburg sterker.',
-                            'icon'   => 'star',
-                        ],
-                        [
-                            'number' => '02',
-                            'title'  => 'Waardering',
-                            'text'   => 'We eren de inzet, passie en prestaties van onze sporters.',
-                            'icon'   => 'heart',
-                        ],
-                        [
-                            'number' => '03',
-                            'title'  => 'Inspiratie',
-                            'text'   => 'Het motiveert jong en oud om het beste uit zichzelf te halen.',
-                            'icon'   => 'trophy',
-                        ],
-                    ];
+                    $score_values = [];
+                    foreach (tsg_c_rows('why_items') as $index => $item) {
+                        $score_values[] = [
+                            'number' => str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
+                            'title'  => $item['title'] ?? '',
+                            'text'   => $item['text'] ?? '',
+                            'icon'   => $item['icon'] ?? 'star',
+                        ];
+                    }
                     ?>
 
                     <?php foreach ($score_values as $value) : ?>
@@ -682,7 +569,7 @@ $nomination_url = home_url('/aanmelden-prestaties/');
             </div>
 
             <div class="gala-scoreboard__footer">
-                <span>3 redenen · één Tilburgs Sportgala</span>
+                <span><?php echo esc_html(tsg_c('why_footer')); ?></span>
             </div>
 
         </div>
@@ -710,27 +597,22 @@ $nomination_url = home_url('/aanmelden-prestaties/');
         <!-- Original Sportgala photograph -->
         <figure class="about-art">
 
-            <img
-                class="about-trophy-image"
-                src="<?php echo esc_url(
-                    get_theme_file_uri(
-                        'assets/images/about-trophy.webp'
-                    )
-                ); ?>"
-                alt="Een feestelijke prijsuitreiking op het podium van het Tilburgs Sportgala"
-                loading="lazy"
-                decoding="async"
-            >
+            <?php echo tsg_image_tag(tsg_c_raw('about_image'), 'large', [
+                'class' => 'about-trophy-image',
+                'alt' => tsg_c('about_image_alt'),
+                'loading' => 'lazy',
+                'decoding' => 'async',
+            ]); ?>
 
+            <?php if (tsg_c('about_photo_label') !== '') : ?>
             <span class="about-photo-label">
-                SPORTGALA
+                <?php echo esc_html(tsg_c('about_photo_label')); ?>
             </span>
+            <?php endif; ?>
 
             <figcaption class="about-photo-caption">
-                <strong>In beeld</strong>
-                <span>
-                    Een moment van waardering op het podium
-                </span>
+                <strong><?php echo esc_html(tsg_c('about_caption_title')); ?></strong>
+                <span><?php echo esc_html(tsg_c('about_caption_text')); ?></span>
             </figcaption>
 
         </figure>
@@ -740,25 +622,19 @@ $nomination_url = home_url('/aanmelden-prestaties/');
 
             
 <h2 id="about-heading">
-    Meer dan een<br>
-    prijsuitreiking<span
+    <?php echo esc_html(tsg_c('about_title_1')); ?><br>
+    <?php echo esc_html(tsg_c('about_title_2')); ?><span
         class="about-title-star"
         aria-hidden="true"
     >✦</span><span class="screen-reader-text">.</span>
 </h2>
 
 
-            <p class="about-intro">
-                Het Tilburgs Sportgala is een avond waarop
-                prestaties, inzet en liefde voor sport
-                samenkomen. Hier vieren we niet alleen
-                winnaars, maar ook de mensen en verenigingen
-                die Tilburg sportief maken.
-            </p>
+            <p class="about-intro"><?php echo tsg_c_text('about_intro'); ?></p>
 
             <!-- Three highlights -->
             <ul class="about-feature-facts">
-
+                <?php foreach (tsg_c_rows('about_facts') as $fact) : ?>
                 <li>
                     <svg viewBox="0 0 24 24"
                          fill="none"
@@ -767,66 +643,36 @@ $nomination_url = home_url('/aanmelden-prestaties/');
                          stroke-linecap="round"
                          stroke-linejoin="round"
                          aria-hidden="true">
-                        <path d="M7 3h10v6a5 5 0 0 1-10 0V3Z"/>
-                        <path d="M7 5H4v3a4 4 0 0 0 4 4"/>
-                        <path d="M17 5h3v3a4 4 0 0 1-4 4"/>
-                        <path d="M12 14v6M8 21h8"/>
-                    </svg>
-
-                    <span>
-                        Een podium voor<br>
-                        bijzondere prestaties
-                    </span>
-                </li>
-
-                <li>
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.7"
-                         stroke-linecap="round"
-                         stroke-linejoin="round"
-                         aria-hidden="true">
+                        <?php if (($fact['icon'] ?? '') === 'people') : ?>
                         <circle cx="9" cy="8" r="3"/>
                         <path d="M3 20v-2a6 6 0 0 1 12 0v2"/>
                         <path d="M17 11a3 3 0 1 0-1-5.8"/>
                         <path d="M17 14a5 5 0 0 1 4 5v1"/>
-                    </svg>
-
-                    <span>
-                        Verbinding tussen<br>
-                        sporters en stad
-                    </span>
-                </li>
-
-                <li>
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.7"
-                         stroke-linecap="round"
-                         stroke-linejoin="round"
-                         aria-hidden="true">
+                        <?php elseif (($fact['icon'] ?? '') === 'calendar') : ?>
                         <rect x="3" y="5" width="18" height="16" rx="2"/>
                         <path d="M7 3v4M17 3v4M3 10h18"/>
                         <path d="M8 14h3v3H8z"/>
                         <path d="M15 14h2"/>
+                        <?php else : ?>
+                        <path d="M7 3h10v6a5 5 0 0 1-10 0V3Z"/>
+                        <path d="M7 5H4v3a4 4 0 0 0 4 4"/>
+                        <path d="M17 5h3v3a4 4 0 0 1-4 4"/>
+                        <path d="M12 14v6M8 21h8"/>
+                        <?php endif; ?>
                     </svg>
 
-                    <span>
-                        Jaarlijks gevierd<br>
-                        in Theaters Tilburg
-                    </span>
+                    <span><?php echo nl2br(esc_html($fact['text'] ?? ''), false); ?></span>
                 </li>
+                <?php endforeach; ?>
 
             </ul>
 
             <!-- CTA -->
 <a
     class="text-link about-feature-button"
-    href="<?php echo esc_url(home_url('/over-ons/#de-stichting')); ?>"
+    href="<?php echo esc_url(tsg_link(tsg_c('about_button_url'))); ?>"
 >
-    Meer over het Sportgala
+    <?php echo esc_html(tsg_c('about_button')); ?>
     <span aria-hidden="true">→</span>
 </a> 
 
@@ -856,18 +702,10 @@ $nomination_url = home_url('/aanmelden-prestaties/');
         playsinline
         preload="none"
         aria-hidden="true"
-        poster="<?php echo esc_url(
-            get_theme_file_uri(
-                'assets/images/sportgala-sfeer-poster.webp'
-            )
-        ); ?>"
+        poster="<?php echo esc_url(tsg_c_img('sfeer_poster', 'full')); ?>"
     >
         <source
-            data-src="<?php echo esc_url(
-                get_theme_file_uri(
-                    'assets/videos/sportgala-sfeer.mp4'
-                )
-            ); ?>"
+            data-src="<?php echo esc_url(tsg_c('sfeer_video') !== '' ? tsg_link(tsg_c('sfeer_video')) : get_theme_file_uri('assets/videos/sportgala-sfeer.mp4')); ?>"
             type="video/mp4"
         >
     </video>
@@ -881,27 +719,24 @@ $nomination_url = home_url('/aanmelden-prestaties/');
 
         <h2 id="recap-heading">
             <span class="sfeer-b__title-line">
-                Beleef de
+                <?php echo esc_html(tsg_c('sfeer_title_1')); ?>
             </span>
             <span class="sfeer-b__title-line sfeer-b__title-line--italic">
-    sfeer<span class="sfeer-b__title-star" aria-hidden="true">✦</span><span class="screen-reader-text">.</span>
+    <?php echo esc_html(tsg_c('sfeer_title_2')); ?><span class="sfeer-b__title-star" aria-hidden="true">✦</span><span class="screen-reader-text">.</span>
 </span>
         </h2>
 
         <span class="sfeer-b__title-rule"
               aria-hidden="true"></span>
 
-        <p class="sfeer-b__description">
-            Een zaal vol applaus. Verhalen die blijven.
-            Sporters die Tilburg trots maken.
-        </p>
+        <p class="sfeer-b__description"><?php echo tsg_c_text('sfeer_text'); ?></p>
 
     </div>
 
     <div class="sfeer-b__film-footer">
 
         <span class="sfeer-b__year">
-            Sfeerimpressie 2025
+            <?php echo esc_html(tsg_c('sfeer_year')); ?>
         </span>
 
         <span class="sfeer-b__film-divider"
@@ -914,7 +749,7 @@ $nomination_url = home_url('/aanmelden-prestaties/');
         >
             <span aria-hidden="true">▶</span>
             <span class="sfeer-b__play-label">
-                Speel video
+                <?php echo esc_html(tsg_c('sfeer_play')); ?>
             </span>
         </button>
 
@@ -928,7 +763,7 @@ $nomination_url = home_url('/aanmelden-prestaties/');
         href="#partners"
         class="sfeer-b__scroll"
     >
-        <span>SCROLL VERDER</span>
+        <span><?php echo esc_html(tsg_c('sfeer_scroll')); ?></span>
         <span aria-hidden="true">↓</span>
     </a>
 
@@ -950,7 +785,7 @@ $nomination_url = home_url('/aanmelden-prestaties/');
 
 <header class="gala-partners__header">
     <h2 id="partners-heading">
-    Onze <em class="partner-word">partners<span class="partner-sparks" aria-hidden="true"><i></i><i></i><i></i></span></em>
+    <?php echo esc_html(tsg_c('partners_title_1')); ?> <em class="partner-word"><?php echo esc_html(tsg_c('partners_title_2')); ?><span class="partner-sparks" aria-hidden="true"><i></i><i></i><i></i></span></em>
 </h2>
 </header>
 
@@ -958,7 +793,7 @@ $nomination_url = home_url('/aanmelden-prestaties/');
         <?php
         // Preview selection from the official partner page.
         // Confirm the current sponsor list before launch.
-$gala_partner_logos = require get_theme_file_path('template-parts/partner-logos.php');
+$gala_partner_logos = tsg_partner_logos(true);
         ?>
 
       
@@ -974,12 +809,14 @@ $gala_partner_logos = require get_theme_file_path('template-parts/partner-logos.
         <ul class="gala-partners__logos">
             <?php foreach ($gala_partner_logos as $partner) : ?>
                 <li class="gala-partners__logo-card">
+                    <?php if ($partner['url']) : ?><a href="<?php echo esc_url($partner['url']); ?>" target="_blank" rel="noopener"><?php endif; ?>
                     <img
                         src="<?php echo esc_url($partner['image']); ?>"
                         alt="<?php echo esc_attr($partner['name']); ?>"
                         loading="lazy"
                         decoding="async"
                     >
+                    <?php if ($partner['url']) : ?></a><?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -1009,27 +846,19 @@ $gala_partner_logos = require get_theme_file_path('template-parts/partner-logos.
 
             <div class="gala-partners__cta-text">
                 
-<span>✦ SAMEN VOOR DE SPORT</span>
+<span><?php echo esc_html(tsg_c('partners_kicker')); ?></span>
 
-<h3>
-    Ook bijdragen aan Tilburgse sporttrots?
-</h3>
+<h3><?php echo esc_html(tsg_c('partners_cta_title')); ?></h3>
 
-<p>
-    Help mee om bijzondere prestaties de aandacht
-    en waardering te geven die ze verdienen.
-</p>
+<p><?php echo tsg_c_text('partners_cta_text'); ?></p>
 
             </div>
 
 <a
     class="header-cta partner-cta"
-      href="<?php echo esc_url(home_url('/partners-en-sponsoring/')); ?>"
-
-    target="_blank"
-    rel="noopener noreferrer"
+      href="<?php echo esc_url(tsg_link(tsg_c('partners_cta_url'))); ?>"
 >
-    <span class="header-cta__label">Word partner</span>
+    <span class="header-cta__label"><?php echo esc_html(tsg_c('partners_cta_button')); ?></span>
 
     <span class="header-cta__heart" aria-hidden="true">
         <svg

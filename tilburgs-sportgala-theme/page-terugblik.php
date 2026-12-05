@@ -118,26 +118,24 @@ $image_for = static function ($index) use ($gallery_ids, $fallback_images) {
     }
     return $fallback_images[$index % count($fallback_images)];
 };
-$after_movie = get_post_meta($page_id, 'tsg_after_movie_url', true);
+$after_movie = tsg_link(tsg_c('movie_url')) ?: get_post_meta($page_id, 'tsg_after_movie_url', true);
 if (!$after_movie && !empty($embed_urls)) { $after_movie = $embed_urls[0]; }
 
-$winners = [
-    ['Sportvrouw van Tilburg 2025', 'Hetty van de Wouw'],
-    ['Sportman van Tilburg 2025', 'Agy Sardari'],
-    ['Sportploeg van Tilburg 2025', 'Syldance So Crazy'],
-    ['Sporter met beperking', 'Juliette Janssen'],
-    ['Jeugd individueel', 'Yessenia Thielen'],
-    ['Sportvrijwilliger', 'Yorick van Krieken'],
-    ['Vereniging van het jaar 2025', 'TPC de Rauwbraken'],
-];
-$clips = [
-    ['Sportman 2025',                     '_w5FOFL4v74'],
-    ['Sportvrouw 2025',                   'rz2vZC8CXWc'],
-    ['Sportploeg 2025',                   'x7NJnD1buSU'],
-    ['Jeugdsport Stimuleringsprijs 2025', 'Or-fyUz0fPI'],
-    ['Sportvrijwilliger 2025',            'iqzHKWns5G4'],
-    ['Sporter met beperking 2025',        'WctiugA9k9s'],
-];
+$winners = [];
+foreach (tsg_c_rows('winners') as $row) {
+    $winners[] = [$row['category'] ?? '', $row['name'] ?? '', ($row['board'] ?? '') ?: ($row['category'] ?? '')];
+}
+$clips = [];
+foreach (tsg_c_rows('clips') as $row) {
+    $video = trim($row['video'] ?? '');
+    if (preg_match('~(?:v=|youtu\.be/|embed/|shorts/)([A-Za-z0-9_-]{6,})~', $video, $match)) {
+        $video = $match[1];
+    }
+    if ($video !== '' && preg_match('/^[A-Za-z0-9_-]+$/', $video)) {
+        $clips[] = [$row['label'] ?? '', $video];
+    }
+}
+$feature_name = tsg_c('feature_name');
 ?>
 
 <main class="tsg-recap" id="main">
@@ -170,22 +168,18 @@ if (!$recap_hero_image) {
       <?php endforeach; ?>
     </nav>
     <h1 id="tsg-recap-title" class="tsg-hero-title">
-      Terugblik op het<br>
-      Tilburgs Sportgala
+      <?php echo tsg_c_text('hero_title'); ?>
       <span class="tsg-hero-title-spark" aria-hidden="true"></span>
     </h1>
 
-    <p class="tsg-recap-hero__intro tsg-hero-description">
-      Van de eerste beelden tot het laatste applaus. Kijk terug op het
-      Tilburgs Sportgala en ontdek wie er in de prijzen vielen.
-    </p>
+    <p class="tsg-recap-hero__intro tsg-hero-description"><?php echo tsg_c_text('hero_intro'); ?></p>
 
     <div class="hero-actions tsg-recap-hero__actions" data-recap-legacy>
       <a class="button button-gold" href="#after-movie">
-        Bekijk de aftermovie
+        <?php echo esc_html(tsg_c('hero_btn_movie')); ?>
       </a>
       <a class="button button-outline" href="#winnaars-2025">
-        Ontmoet de winnaars
+        <?php echo esc_html(tsg_c('hero_btn_winners')); ?>
       </a>
     </div>
   </div>
@@ -194,27 +188,27 @@ if (!$recap_hero_image) {
     <span class="tsg-hero-scroll-track" aria-hidden="true">
       <span class="tsg-hero-scroll-spark"></span>
     </span>
-    <span>Beleef de avond opnieuw</span>
+    <span><?php echo esc_html(tsg_c('hero_scroll')); ?></span>
   </a>
 </section>
 
 <div id="terugblik-2025" class="tsg-recap-legacy" data-recap-legacy>
   <nav class="tsg-recap-nav" aria-label="Op deze pagina">
     <div class="tsg-recap-nav__inner">
-      <a href="#after-movie">After movie</a>
-      <a href="#winnaars-2025">Winnaars 2025</a>
-      <a href="#leeuwenmoed-prijs">Leeuwenmoed prijs</a>
-      <a href="#genomineerden">Filmpjes van genomineerden</a>
-      <a href="#fotos-van-de-avond">Foto’s van de avond</a>
-      <a href="#media-verslag">In de media</a>
+      <a href="#after-movie"><?php echo esc_html(tsg_c('movie_title')); ?></a>
+      <a href="#winnaars-2025"><?php echo esc_html(tsg_c('results_title')); ?></a>
+      <a href="#leeuwenmoed-prijs"><?php echo esc_html(tsg_c('story_title')); ?></a>
+      <a href="#genomineerden"><?php echo esc_html(tsg_c('clips_title')); ?></a>
+      <a href="#fotos-van-de-avond"><?php echo esc_html(tsg_c('photos_title')); ?></a>
+      <a href="#media-verslag"><?php echo esc_html(tsg_c('press_title')); ?></a>
     </div>
   </nav>
 
   <section class="tsg-recap-section tsg-recap-section--video" id="after-movie" aria-labelledby="after-movie-title">
     <div class="container tsg-recap-content">
       <header class="tsg-recap-heading">
-        <h2 id="after-movie-title">After movie</h2>
-        <p>De avond in een paar minuten: het podium, het publiek en de feestvreugde.</p>
+        <h2 id="after-movie-title"><?php echo esc_html(tsg_c('movie_title')); ?></h2>
+        <p><?php echo esc_html(tsg_c('movie_text')); ?></p>
       </header>
       <div class="tsg-recap-video">
         <?php if ($after_movie) : ?>
@@ -223,7 +217,7 @@ if (!$recap_hero_image) {
           <div class="tsg-recap-video__empty">
             <span class="tsg-recap-play" aria-hidden="true">▶</span>
             <p>After movie Tilburgs Sportgala 2025</p>
-            <small>Voeg de aftermovie-URL toe via het aangepaste veld <code>tsg_after_movie_url</code>.</small>
+            <small>Voeg de link naar de aftermovie toe onder Pagina-inhoud → Aftermovie.</small>
           </div>
         <?php endif; ?>
       </div>
@@ -234,33 +228,33 @@ if (!$recap_hero_image) {
     <div class="container tsg-recap-content">
 <div class="tsg-results-intro">
 <header class="tsg-recap-heading">
-  <h2 id="winners-title">Het applaus<br>klinkt nog na</h2>
-  <p>Acht prijzen, één avond. Dit zijn de winnaars van de Tilburgse Sportprijzen 2025.</p>
+  <h2 id="winners-title"><?php echo tsg_c_text('winners_title'); ?></h2>
+  <p><?php echo tsg_c_text('winners_intro'); ?></p>
 </header>
 
   <section class="tsg-results-board" aria-labelledby="uitslag-2025-title">
     <div class="tsg-results-board__top">
-      <h3 id="uitslag-2025-title">Uitslag 2025</h3>
+      <h3 id="uitslag-2025-title"><?php echo esc_html(tsg_c('results_title')); ?></h3>
       <span aria-hidden="true" class="tsg-results-board__lights"></span>
     </div>
 
     <dl class="tsg-results-board__list">
       <?php
-      $results_2025 = array_merge(
-          [['Leeuwenmoed Trofee', 'Samantha van Lokven']],
-          $winners
-      );
+      $results_2025 = $feature_name !== ''
+          ? array_merge([[tsg_c('feature_board_label'), $feature_name, tsg_c('feature_board_label')]], $winners)
+          : $winners;
 
-      foreach ($results_2025 as $index => [$category, $name]) :
+      foreach ($results_2025 as $index => [$category, $name, $board_label]) :
       ?>
         <div class="tsg-results-board__row" style="--row: <?php echo (int) $index; ?>">
-          <dt><?php echo esc_html(str_replace([' van Tilburg 2025', ' van het jaar 2025'], '', $category)); ?></dt>
+          <dt><?php echo esc_html($board_label); ?></dt>
           <dd><?php echo esc_html($name); ?></dd>
         </div>
       <?php endforeach; ?>
     </dl>
   </section>
 </div>
+      <?php if ($feature_name !== '') : ?>
       <article class="tsg-recap-feature-winner">
 <?php
 $photo_id = $winner_photo_ids[0] ?? 0;
@@ -270,27 +264,28 @@ $full_url = wp_get_attachment_image_url($photo_id, 'full');
   <a class="tsg-winner-photo"
      href="<?php echo esc_url($full_url); ?>"
      data-recap-image="<?php echo esc_url($full_url); ?>"
-     aria-label="Vergroot de foto van Samantha van Lokven">
+     aria-label="<?php echo esc_attr('Vergroot de foto van ' . $feature_name); ?>">
     <?php echo wp_get_attachment_image(
         $photo_id,
         'large',
         false,
-        ['alt' => 'Samantha van Lokven bij de uitreiking van de Leeuwenmoed Trofee']
+        ['alt' => $feature_name]
     ); ?>
   </a>
 <?php endif; ?>
         <div class="tsg-recap-feature-winner__copy">
-          <p class="tsg-recap-card__label">De Leeuwenmoedprijs, in samenwerking met Willem II</p>
-          <h3>Samantha van Lokven</h3>
-          <p>De eerste winnaar van de nieuwe prijs voor een sporter met leeuwenmoed.</p>
-          <a class="tsg-recap-text-link" href="#leeuwenmoed-prijs">Lees het hele verhaal <span aria-hidden="true">↗</span></a>
+          <p class="tsg-recap-card__label"><?php echo esc_html(tsg_c('feature_label')); ?></p>
+          <h3><?php echo esc_html($feature_name); ?></h3>
+          <p><?php echo tsg_c_text('feature_text'); ?></p>
+          <a class="tsg-recap-text-link" href="#leeuwenmoed-prijs"><?php echo esc_html(tsg_c('feature_link')); ?> <span aria-hidden="true">↗</span></a>
         </div>
       </article>
+      <?php endif; ?>
       <div class="tsg-recap-winners-grid">
         <?php foreach ($winners as $index => $winner) : ?>
           <article class="tsg-recap-winner-card">
 <?php
-$photo_id = $winner_photo_ids[$index + 1] ?? 0;
+$photo_id = $winner_photo_ids[$index + ($feature_name !== '' ? 1 : 0)] ?? 0;
 $full_url = wp_get_attachment_image_url($photo_id, 'full');
 ?>
 <?php if ($full_url) : ?>
@@ -319,53 +314,9 @@ $full_url = wp_get_attachment_image_url($photo_id, 'full');
   <section class="tsg-recap-section tsg-recap-section--story" id="leeuwenmoed-prijs" aria-labelledby="leeuwenmoed-title">
     <div class="container tsg-recap-story">
       <div class="tsg-recap-story__copy">
-        <h2 id="leeuwenmoed-title">Leeuwenmoed prijs</h2>
-        <p class="tsg-recap-story__dek">Eerste Leeuwenmoed Trofee uitgereikt tijdens Tilburgs Sportgala</p>
-<p>
-    Willem II en het Tilburgs Sportgala zijn sinds dit jaar op bijzondere wijze met elkaar verbonden.
-    Tijdens het Sportgala op 23 januari 2026 werd voor het eerst de Leeuwenmoed Trofee uitgereikt.
-    Dit is een onderscheiding waarin lef, doorzettingsvermogen en maatschappelijke betekenis centraal staan.
-    Een initiatief van Willem II en haar Leeuwenmoed Partnergroep, in lijn met de missie:
-    ‘Een trotse club in een trotse stad’.
-</p>
-
-<p>
-    De basis voor deze samenwerking werd gelegd tijdens het Tilburgs Sportgala van 2024.
-    Willem II werd daar uitgeroepen tot Sportteam van het Jaar en sprak direct de wens uit om
-    structureel iets terug te doen voor de Tilburgse (amateur)sport. Zo ontstond het idee voor
-    een extra categorie die niet alleen sportieve prestaties beloont, maar ook karakter,
-    mentaliteit en maatschappelijke impact.
-</p>
-
-<h3>Waardering</h3>
-<p>
-    De winnaar ontving ‘het mooiste shirt van het land’ met daarop de naam en het jaartal.
-    Daarnaast stelde Willem II voor alle genomineerden een luxe geschenk beschikbaar.
-    Alle winnaars worden gehuldigd tijdens Willem II – FC Den Bosch op zondag 8 maart en
-    uitgenodigd voor een VIP-arrangement op de hoofdtribune van het Koning Willem II stadion.
-    Dit wordt mede mogelijk gemaakt door de Leeuwenmoed Partnergroep.
-</p>
-
-<h3>Eerste winnaar: Samantha van Lokven</h3>
-<p>
-    Wethouder Sport Maarten van Asten reikte de prijs uit, nadat technisch directeur
-    Freek Heerkens de trofee introduceerde in een videoboodschap. Samantha behoort al jaren
-    tot de absolute top in de kata-karate. Ze is tienvoudig Nederlands kampioen en won recent
-    binnen één week drie keer goud: twee keer op het EK en één keer op het WK.
-</p>
-
-<h3>Verbinding</h3>
-<p>
-    Naast haar prestaties zet Samantha zich actief in voor haar sport. Ze geeft trainingen,
-    begeleidt jong talent en is actief binnen Team Tilburg. Zo belichaamt zij sportieve
-    excellentie gecombineerd met maatschappelijke betrokkenheid.
-</p>
-
-<h3>Op z’n Tilburgs</h3>
-<p>
-    Met de Leeuwenmoed Trofee blijft Willem II betrokken bij wat sport in Tilburg kan betekenen,
-    niet alleen in het Koning Willem II stadion, maar ook daarbuiten. Gewoon, op z’n Tilburgs.
-</p>
+        <h2 id="leeuwenmoed-title"><?php echo esc_html(tsg_c('story_title')); ?></h2>
+        <p class="tsg-recap-story__dek"><?php echo esc_html(tsg_c('story_dek')); ?></p>
+        <?php echo tsg_c_html('story_body'); ?>
       </div>
 <?php
 $samantha_photo_id = $winner_photo_ids[0] ?? 0;
@@ -376,10 +327,10 @@ $samantha_full_url = wp_get_attachment_image_url($samantha_photo_id, 'full');
   <figure class="tsg-leeuwenmoed-photo">
     <a href="<?php echo esc_url($samantha_full_url); ?>"
        data-recap-image="<?php echo esc_url($samantha_full_url); ?>"
-       aria-label="Vergroot de foto van Samantha van Lokven bij de uitreiking">
+       aria-label="<?php echo esc_attr('Vergroot de foto van ' . $feature_name); ?>">
       <?php
       echo wp_get_attachment_image($samantha_photo_id, 'large', false, [
-          'alt'     => 'Samantha van Lokven ontvangt de Leeuwenmoed Trofee.',
+          'alt'     => $feature_name,
           'loading' => 'lazy',
       ]);
       ?>
@@ -392,8 +343,8 @@ $samantha_full_url = wp_get_attachment_image_url($samantha_photo_id, 'full');
   <section class="tsg-recap-section tsg-recap-section--clips" id="genomineerden" aria-labelledby="clips-title">
     <div class="container tsg-recap-content">
       <header class="tsg-recap-heading">
-        <h2 id="clips-title">Filmpjes van genomineerden</h2>
-        <p>Per categorie een korte film over de genomineerden van 2025.</p>
+        <h2 id="clips-title"><?php echo esc_html(tsg_c('clips_title')); ?></h2>
+        <p><?php echo esc_html(tsg_c('clips_intro')); ?></p>
       </header>
       <div class="tsg-recap-clips-grid">
         <?php foreach ($clips as [$category, $video_id]) : ?>
@@ -426,8 +377,8 @@ $samantha_full_url = wp_get_attachment_image_url($samantha_photo_id, 'full');
   <section class="tsg-recap-section tsg-recap-section--photos" id="fotos-van-de-avond" aria-labelledby="photos-title">
     <div class="container tsg-recap-content">
       <header class="tsg-recap-heading">
-        <h2 id="photos-title">Foto’s van de avond</h2>
-        <p>Klik op een foto en blader verder met de pijltjestoetsen of de knoppen.</p>
+        <h2 id="photos-title"><?php echo esc_html(tsg_c('photos_title')); ?></h2>
+        <p><?php echo esc_html(tsg_c('photos_intro')); ?></p>
       </header>
   <div class="tsg-recap-gallery" data-recap-gallery>
   <?php foreach ($evening_photo_ids as $index => $photo_id) : ?>
@@ -452,7 +403,7 @@ $samantha_full_url = wp_get_attachment_image_url($samantha_photo_id, 'full');
     </button>
   <?php endforeach; ?>
 </div>
-      <button class="button button-outline tsg-recap-gallery__more" type="button" data-gallery-more>Toon alle foto’s</button>
+      <button class="button button-outline tsg-recap-gallery__more" type="button" data-gallery-more><?php echo esc_html(tsg_c('photos_more')); ?></button>
     </div>
   </section>
 
@@ -463,30 +414,37 @@ $samantha_full_url = wp_get_attachment_image_url($samantha_photo_id, 'full');
 >
   <div class="container tsg-recap-content">
     <header class="tsg-recap-heading">
-      <h2 id="press-title">In de media</h2>
-      <p>Zo berichtten lokale media over het Sportgala.</p>
+      <h2 id="press-title"><?php echo esc_html(tsg_c('press_title')); ?></h2>
+      <p><?php echo esc_html(tsg_c('press_intro')); ?></p>
     </header>
 
+    <?php foreach (tsg_c_rows('press') as $article) : ?>
+    <?php
+    $brand_words = preg_split('/\s+/', trim($article['brand'] ?? ''), 2);
+    $article_date = tsg_edition_date($article['date'] ?? '');
+    ?>
     <article class="tsg-recap-press-card">
-      <div class="tsg-recap-press-card__brand">Algemeen <span>Dagblad</span></div>
+      <div class="tsg-recap-press-card__brand"><?php echo esc_html($brand_words[0] ?? ''); ?><?php if (!empty($brand_words[1])) : ?> <span><?php echo esc_html($brand_words[1]); ?></span><?php endif; ?></div>
 
       <div class="tsg-recap-press-card__copy">
-        <time datetime="2026-01-23">23-01-2026</time>
-        <h3>Hetty van de Wouw opnieuw Sportvrouw van het Jaar</h3>
-        <p>
-          Het AD blikt terug op de prijsuitreiking en zet ook de andere
-          winnaars van het Tilburgs Sportgala op een rij.
-        </p>
+        <?php if ($article_date) : ?>
+          <time datetime="<?php echo esc_attr($article_date->format('Y-m-d')); ?>"><?php echo esc_html($article_date->format('d-m-Y')); ?></time>
+        <?php endif; ?>
+        <h3><?php echo esc_html($article['title'] ?? ''); ?></h3>
+        <p><?php echo nl2br(esc_html($article['text'] ?? ''), false); ?></p>
+        <?php if (!empty($article['url'])) : ?>
         <a
           class="button button-outline"
-          href="https://www.ad.nl/tilburg/hetty-van-de-wouw-volgt-zichzelf-op-als-sportvrouw-van-het-jaar-van-tilburg-dit-zijn-de-andere-winnaars-tijdens-het-sportgala~a9a2970c/"
+          href="<?php echo esc_url($article['url']); ?>"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Lees het artikel bij het AD <span aria-hidden="true">↗</span>
+          <?php echo esc_html($article['button'] ?? 'Lees het artikel'); ?> <span aria-hidden="true">↗</span>
         </a>
+        <?php endif; ?>
       </div>
     </article>
+    <?php endforeach; ?>
   </div>
 </section>
 
@@ -501,17 +459,16 @@ $samantha_full_url = wp_get_attachment_image_url($samantha_photo_id, 'full');
 
 <section class="tsg-recap-next" aria-labelledby="next-edition-title">
   <div class="container">
-    <h2 id="next-edition-title">De volgende editie komt eraan</h2>
-    <p>
-      Het Sportgala 2027 vindt plaats op vrijdag 29 januari 2027.
-      Ken je een sporter, team, vrijwilliger of vereniging die een podium verdient?
-    </p>
+    <h2 id="next-edition-title"><?php echo esc_html(tsg_c('next_title')); ?></h2>
+    <p><?php echo tsg_c_text('next_text'); ?></p>
+    <?php if (tsg_c('next_button') !== '') : ?>
     <a
       class="button button-gold"
-      href="<?php echo esc_url(home_url('/aanmelden-prestaties/#categorieen')); ?>"
+      href="<?php echo esc_url(tsg_link(tsg_c('next_url'))); ?>"
     >
-      Meld een prestatie aan <span aria-hidden="true">→</span>
+      <?php echo esc_html(tsg_c('next_button')); ?> <span aria-hidden="true">→</span>
     </a>
+    <?php endif; ?>
   </div>
 </section>
 </main>

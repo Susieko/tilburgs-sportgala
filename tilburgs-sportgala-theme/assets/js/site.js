@@ -332,74 +332,16 @@
             return;
         }
 
-        // WordPress theme image directory
-        const imageFolder = new URL('./', photo.src);
-
-
         /* ====================================
-           CATEGORY CONTENT
+           CATEGORY CONTENT (from WordPress)
         ==================================== */
 
-        const categories = {
-
-            individual: {
-                label: 'INDIVIDUELE SPORTPRESTATIE',
-                title: 'Doorzetters in de',
-                accent: 'spotlight',
-                description:
-                    'Bijzondere sporters die met talent, hard werken en passie het verschil maken.',
-                image: 'category-individual.webp'
-            },
-
-            adapted: {
-                label: 'SPORTER MET BEPERKING',
-                title: 'Sport zonder',
-                accent: 'grenzen',
-                description:
-                    'Een podium voor bijzondere sportprestaties waarin doorzettingsvermogen centraal staat.',
-                image: 'category-adapted.webp'
-
-            },
-
-            team: {
-                label: 'SPORTTEAM / PLOEG',
-                title: 'Samen',
-                accent: 'sterker',
-                description:
-                    'Teams die elkaar versterken, grenzen verleggen en bijzondere prestaties neerzetten.',
-                image: 'category-team.webp'
-            },
-
-            youth: {
-                label: 'JEUGDSPORT',
-                title: 'Talent van',
-                accent: 'morgen',
-                description:
-                    'Jonge sporters met ambitie, passie en een prachtige toekomst voor zich.',
-                
-                image: 'category-youth.webp'
-
-            },
-
-            volunteer: {
-                label: 'SPORTVRIJWILLIGER',
-                title: 'Mensen maken',
-                accent: 'sport',
-                description:
-                    'De onmisbare vrijwilligers die met hun inzet de Tilburgse sportwereld laten groeien.',
-                image: 'category-volunteer.webp'
-            },
-
-            club: {
-                label: 'SPORTVERENIGING',
-                title: 'Een stad,',
-                accent: 'één team',
-                description:
-                    'Verenigingen die mensen verbinden en Tilburg iedere dag in beweging brengen.',
-                image: 'category-club.webp'
-            }
-        };
-
+        let categories = {};
+        try {
+            categories = JSON.parse(navigation.dataset.spotlightData || '{}');
+        } catch (error) {
+            return;
+        }
 
         /* ====================================
            SIDE PREVIEWS
@@ -470,14 +412,11 @@ if (dotsContainer) {
 
 
         /* Update image or show placeholder */
-        function updateImage(image, filename) {
+        function updateImage(image, url) {
             if (!image) return;
 
-            if (filename) {
-                image.src = new URL(
-                    filename,
-                    imageFolder
-                ).href;
+            if (url) {
+                image.src = url;
 
                 image.hidden = false;
             } else {
@@ -557,15 +496,7 @@ if (dotsContainer) {
         /* ====================================
            SELECT CATEGORY
         ==================================== */
-        const spotlightButton = feature.querySelector('.spotlight-button[data-nomination-url]');
-const nominationTargets = {
-    individual: '#individuele-sporter',
-    adapted: '#individuele-sporter',
-    team: '#sportploeg',
-    youth: '#jeugdsport-stimuleringsprijs',
-    volunteer: '#sportvrijwilliger',
-    club: '#sportvereniging',
-};
+        const spotlightButton = feature.querySelector('.spotlight-button');
 
         function selectCategory(button) {
 
@@ -575,12 +506,10 @@ const nominationTargets = {
             if (!category) return;
             
             feature.dataset.category = key;
-            if (spotlightButton && nominationTargets[key]) {
-    spotlightButton.href = spotlightButton.dataset.nominationUrl + nominationTargets[key];
-
-    spotlightButton.querySelector('[data-spotlight-label]').textContent =
-        key === 'club' ? 'Bekijk de voorwaarden' : 'Meld een prestatie aan';
-}
+            if (spotlightButton && category.link) {
+                spotlightButton.href = category.link;
+                spotlightButton.querySelector('[data-spotlight-label]').textContent = category.button;
+            }
 
 
             // Update active category buttons
